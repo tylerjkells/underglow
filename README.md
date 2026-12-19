@@ -1,0 +1,127 @@
+# Underglow
+
+A desktop that moves with your music: whatever plays on Windows (Spotify, Apple Music, YouTube Music in a browser,
+your own song files). This is a personal remake of iBaila; see [NOTICE.md](NOTICE.md) for what came from it and
+what was left out.
+
+- **Edge light**: light around the screen edges that moves with the beat, in 22 looks.
+- **Desktop player**: a glass player above the desktop icons, with synced lyrics, album shelves, search and artist
+  pages. It comes in three designs: Albums, plus Underglow's own **Turntable** (the song's record spinning, its tonearm
+  following the song) and **Cassette** (a tape with the song written on its label, its reels winding as it plays).
+- **Lyric styles**: the free ones plus Underglow's own **Split-Flap** (a departures board), **Orbit** (words riding a
+  ring) and **Dot Matrix** (a sign of little lamps).
+- **Playlist panel**: "Continue Playing", a mix of the playing artist and the artists featured on the song. It can
+  also show a folder of your own songs.
+- **Desktop clock**: tinted by the album art.
+- **Headlines**: the time, the date and a wheel of headlines, a page at a time, from the sources you pick (42 to
+  choose from, or any site's feed). Your topics are mixed in from across the web and marked, and headlines with
+  words you've muted are left out. Hovering holds the page still, a long headline glides along under the pointer,
+  and clicking opens the story. Right-click it for its settings.
+- **Widgets**, each one on or off in the tray's Widgets menu, and set up under Settings → Widgets:
+  - **Weather**: now, the next hours and the next five days for your city (Open-Meteo, no account).
+  - **Calendar**: what's up next and how soon, then the rest by day, from your calendars' private iCal links
+    (Google, Outlook or Apple). Repeating events, skipped and moved ones, and time zones are handled.
+  - **Scores**: the teams you follow (NFL, NBA, MLB, NHL, WNBA, college, MLS and the big soccer leagues), each with
+    its record and its game: live, just finished or next. Live games update every 30 seconds.
+  - **Your listening**: today's listening, the week in bars, your top artists and your last songs, counted by Underglow.
+  - **Visualizer**: a strip that moves with the music's loudness and beat (Ribbon, Bars or Line), with the song under it.
+  - **System**: processor, memory, graphics, network and disks, with the last two minutes drawn beside them.
+  - **Focus timer**: rounds of focus and breaks. It can pause the music on breaks and play it again after.
+  All of them take the album art's color, can sit on a dark backdrop, and are dragged to where you want them.
+- **Live wallpaper**: the song's music video, or a video of your own, behind the desktop icons.
+- **Stickers**: any picture, cut out and stuck on the player, clock or playlist.
+- **Sound effects**: EQ, bass, reverb and more, applied to the music app's own sound.
+- **Clear the Desk**: hides every window behind a curtain of your wallpaper and leaves the music showing.
+- **Tray icon**: the album art with a ring that beats.
+
+## Install it
+
+Windows 10 or 11, 64-bit.
+
+1. Sign in to GitHub on that PC (this repo is private) and open **Releases**.
+2. Download `Underglow-Setup-….exe` from the newest one and run it. It installs for your account only, without an
+   administrator password, and adds Underglow to the Start menu.
+3. Windows will say it doesn't know the app, because the installer isn't signed: **More info → Run anyway**.
+
+To start it with Windows, turn on **Start with Windows** in Settings → General. To update, install the newer release over
+the old one; your settings stay. Each PC keeps its own settings. To take them along, quit Underglow on both and copy
+`%APPDATA%\Underglow\settings.json` over. It can hold your private calendar links, so never put it in this repo.
+
+On a screen narrower than 4000 pixels, the widgets (Weather, Calendar…) start turned off, because their places are
+made for a very wide one. Turn on the ones you want from the tray's Widgets menu and drag them into place.
+
+## Run it from the code
+
+Needs [Node.js](https://nodejs.org) 22.12 or newer.
+
+```powershell
+npm install
+npm start
+```
+
+`npm run dist` makes the installer in `dist\`.
+
+Underglow lives in the tray (by the clock). Click its icon for Settings. Turn off iBaila while Underglow runs, or you'll see
+everything twice.
+
+## Using it
+
+- **Play something from Underglow**: search on the player, an album shelf, an artist page or the playlist. The pick plays
+  in Spotify, or in the Apple Music app if that's where you listen. The player's source button sets which.
+- **Your own songs**: open the lists (the playlist's header), choose **Add Folder…**, or drop a folder on the
+  playlist. Underglow plays them itself, and the media keys and Windows' media flyout control them. Underglow reads only the
+  folders you add, and only their audio files (mp3, m4a, aac, flac, wav, ogg, opus, webm).
+- **Lyrics wrong or missing**: use the player's lyrics menu, Search for Lyrics, and pick the right ones. Underglow
+  remembers the pick for that song.
+- **Two players at once**: Underglow asks which one to keep, unless you've set where you listen.
+
+## Settings
+
+Everything is in the Settings window: the player's design is under Desktop → Desktop Player → Design, the
+lyric style under Lyrics → Style, the headlines' sources, topics and muted words under Headlines, and the widgets (your city, calendars and teams)
+under Widgets. They're saved in `%APPDATA%\Underglow\settings.json`, and the tray's **Edit
+settings file…** opens it; changes are picked up when you save. On its first run Underglow copies your settings from
+iBaila.
+
+Other files in `%APPDATA%\Underglow`:
+
+| File | What it holds |
+|---|---|
+| `folders.json` | The music folders you added (just their paths) |
+| `lyrics-picks.json` | Lyrics you picked by hand |
+| `news.json` | The headlines last read, so they show at once on the next start, and while offline |
+| `listening.json` | Your listening, day by day, for 90 days (Settings → Widgets → Your Listening → Clear History) |
+| `Stickers\` | Your stickers |
+| `Clips\` | Music-video previews for the wallpaper, at most 500 MB; the oldest go first |
+| `Desktop Video\` | Your own wallpaper videos |
+
+The live wallpaper keeps its browser cache in `%APPDATA%\Underglow Wallpaper` (see below).
+
+## How it fits together
+
+- `src/main/` is Underglow's own code: windows, settings, now playing, and the data each page needs. The pages are
+  served from `ibaila://app/...`, the address iBaila's pages expect.
+- The other `src/` folders are iBaila's pages, one per window (see NOTICE.md).
+- Underglow's own player designs are in `src/desktop/players/` (listed in `registry.js` and `src/main/players.js`), and
+  its own lyric styles are in `src/desktop/underglowlyrics.js`.
+- The headlines widget is `src/news/`. `src/main/news.js` reads the feeds every 15 minutes while someone is at the
+  PC, and `src/main/newsfeeds.js` holds the list of sources and decides what to show.
+- The other widgets are pages in `src/widgets/` that share `kit.js` and `kit.css`. In `src/main/`, `underglowwidget.js`
+  is what they have in common (their window, menu and settings), and each has its own file for its data. A widget
+  does its work only while it is on: the System widget's helper (`src/helpers/underglow-stats.ps1`) runs only then.
+- `src/helpers/*.ps1` are iBaila's PowerShell helpers. Underglow starts them, and they talk one JSON line at a time.
+- The live wallpaper runs in a second Underglow process (`src/main/wallhost.js`), as iBaila's does. It has its own
+  graphics process, so the player's hover effects and animations can't make the video stutter. Underglow starts it
+  with `--underglow-wallpaper` and talks to it over a private pipe, one JSON line at a time. The process must first
+  send back a random secret Underglow gave it, and nothing else may connect. If it ends, Underglow starts it again, and
+  after 5 quick failures in a row Underglow leaves it off until Underglow is restarted.
+
+## Testing hook
+
+Set `UNDERGLOW_DEV` to a folder (see [.env.example](.env.example)) and Underglow will:
+
+- save a screenshot of each visible window there every 3 s;
+- run any `<window>.eval.js` it finds there in that window (`wall.eval.js` runs in the wallpaper's process);
+- carry out the action named in `main.do`.
+
+It's for testing only. Leave it unset normally.

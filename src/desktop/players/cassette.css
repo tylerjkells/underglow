@@ -1,0 +1,55 @@
+/* Cassette (cassette.js): Underglow's own design. The tape is drawn 500 × 316 and set 470 points wide in the 900 × 333 room;
+   everything on it is placed in percentages of the drawing, so it scales as one. */
+.cs-room { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s ease; font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+.cs-room.cs-ready { opacity: 1; }
+
+.cs-tape { position: absolute; left: 50%; top: 50%; width: calc(470px * var(--s)); aspect-ratio: 500 / 316; transform: translate(-50%, -50%);
+  filter: drop-shadow(0 calc(22px * var(--s)) calc(30px * var(--s)) rgba(0, 0, 0, 0.45)); transition: translate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.cs-shell, .cs-label { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cs-label { pointer-events: none; }
+.cs-band { fill: var(--tint, #c9623f); }
+.cs-side { font: 700 20px "Bahnschrift", sans-serif; fill: #2a241c; }
+.cs-small { font: 600 11px "Bahnschrift", sans-serif; letter-spacing: 0.12em; fill: rgba(42, 36, 28, 0.55); }
+
+/* The window in the label (x 125…375, y 84…146 of the drawing): the reels, their tape, the ribbon between them. */
+.cs-window { position: absolute; left: 25%; width: 50%; top: 26.6%; height: 19.6%; border-radius: calc(16px * var(--s)); overflow: hidden;
+  background: linear-gradient(180deg, rgba(12, 12, 16, 0.92), rgba(30, 28, 34, 0.9)); }
+/* Reel hubs at x 190 and 310, y 115 of the drawing: within the window, 26% and 74% across, half way down. */
+.cs-reel, .cs-pack { position: absolute; top: 50%; aspect-ratio: 1; translate: -50% -50%; }
+.cs-reel { width: 20%; z-index: 2; animation: cs-turn 2.4s linear infinite; animation-play-state: paused; }
+.cs-reel svg { width: 100%; height: 100%; display: block; }
+.cs-reel-left { left: 26%; }
+.cs-reel-right { left: 74%; animation-delay: -0.9s; }
+.cs-turning .cs-reel { animation-play-state: running; }
+.cs-resting .cs-reel { animation-play-state: paused; }
+@keyframes cs-turn { to { rotate: 360deg; } }
+/* The packs of tape: drawn full (radius 62 of the drawing: 49.6% of the window's 250 width), scaled to what's on them. */
+.cs-pack { width: 49.6%; border-radius: 50%; z-index: 1;
+  background: repeating-radial-gradient(circle, #3b2a22 0 1px, #2b1e18 1px 2.4px); box-shadow: inset 0 0 0 1px rgba(255, 220, 190, 0.08); }
+.cs-pack-left { left: 26%; }
+.cs-pack-right { left: 74%; }
+.cs-ribbon { position: absolute; left: 0; right: 0; bottom: 6%; height: 4%; background: #2b1e18; z-index: 0; }
+
+/* The cover stuck on the label, at its top right, a little askew. */
+.cs-sticker { position: absolute; right: 8.2%; top: 9.2%; width: 11.4%; aspect-ratio: 1; border-radius: calc(4px * var(--s)); rotate: 4deg;
+  background-size: cover; background-position: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 calc(2px * var(--s)) #fff; }
+.cs-sticker.cs-gone { display: none; }
+
+/* What's written on the label, by hand: on its lined top (y 22…82), left of the sticker. */
+.cs-writing { position: absolute; left: 9%; right: 23%; top: 8.4%; height: 17.4%; display: flex; flex-direction: column; justify-content: center; gap: 2%; }
+.cs-title { font-family: "Ink Free", "Segoe Print", cursive; font-weight: 700; color: #1f2a5a; line-height: 1.05;
+  font-size: calc(23px * var(--s) * var(--fit, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; rotate: -0.8deg; }
+.cs-artist { font-family: "Ink Free", "Segoe Print", cursive; color: rgba(31, 42, 90, 0.72); font-size: calc(13px * var(--s));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; rotate: -0.5deg; }
+.cs-empty .cs-title { color: rgba(31, 42, 90, 0.45); }
+
+/* The band at the label's foot (y 166…222): how far the song has got, and the times. A press seeks. */
+.cs-strip { position: absolute; left: 8.4%; right: 8.4%; top: 54%; height: 15%; display: flex; align-items: center; gap: calc(10px * var(--s));
+  font: 600 calc(11px * var(--s)) "Bahnschrift", "Segoe UI", sans-serif; color: rgba(255, 255, 255, 0.92); font-variant-numeric: tabular-nums; cursor: default; }
+.cs-line { flex: 1; height: calc(4px * var(--s)); border-radius: 99px; background: rgba(0, 0, 0, 0.25); overflow: hidden; }
+.cs-fill { display: block; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.92); transform-origin: left center; scale: 0 1; }
+.cs-empty .cs-strip { opacity: 0.4; }
+
+/* The lyrics out: the tape slides left and they're set in beside it. */
+.cs-words { position: absolute; left: calc(520px * var(--s)); right: calc(20px * var(--s)); top: calc(14px * var(--s)); bottom: calc(14px * var(--s)); pointer-events: none; }
+.cs-words-out .cs-tape { translate: calc(-200px * var(--s)) 0; }

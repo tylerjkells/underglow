@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>Underglow Scores</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  /* Underglow's own (main/scores.js): a line for each team followed, its game on the right. */
+  #widget { width: calc(360px * var(--s)); }
+  #rows { display: flex; flex-direction: column; gap: calc(10px * var(--s)); margin-top: calc(10px * var(--s)); }
+  .team { display: grid; grid-template-columns: calc(34px * var(--s)) 1fr auto; align-items: center; gap: calc(10px * var(--s)); }
+  .logo { width: calc(34px * var(--s)); height: calc(34px * var(--s)); object-fit: contain; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45)); }
+  .badge { width: calc(34px * var(--s)); height: calc(34px * var(--s)); border-radius: 50%; display: grid; place-items: center; font-size: calc(10px * var(--s)); font-weight: 700; background: rgba(255, 255, 255, 0.16); }
+  .who { min-width: 0; }
+  .who .name { font-size: calc(15px * var(--s)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who .rec { font-size: calc(11.5px * var(--s)); opacity: 0.62; white-space: nowrap; }
+  .game { text-align: right; white-space: nowrap; }
+  .game .main { font-size: calc(15px * var(--s)); font-variant-numeric: tabular-nums; }
+  .game .sub { font-size: calc(11.5px * var(--s)); opacity: 0.62; margin-top: calc(1px * var(--s)); }
+  .live { display: inline-block; font-size: calc(9.5px * var(--s)); font-weight: 700; letter-spacing: 0.08em; padding: calc(1px * var(--s)) calc(5px * var(--s)); border-radius: 99px; margin-right: calc(6px * var(--s)); vertical-align: 0.12em;
+    background: rgb(var(--tint)); color: #121216; text-shadow: none; transition: background 1.2s; animation: beat 2s ease-in-out infinite; }
+  @keyframes beat { 50% { opacity: 0.6; } }
+  .won { color: rgb(var(--tint)); font-weight: 600; transition: color 1.2s; }
+</style>
+</head>
+<body>
+<div id="widget">
+  <div class="caps">Scores</div>
+  <div id="setup" class="setup hidden" data-do="settings"></div>
+  <div id="rows"></div>
+</div>
+<script type="module" src="scores.js"></script>
+</body>
+</html>

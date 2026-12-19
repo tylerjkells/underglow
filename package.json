@@ -1,0 +1,40 @@
+{
+  "name": "underglow",
+  "productName": "Underglow",
+  "version": "0.1.0",
+  "description": "A Windows desktop that moves with your music: edge light, glass player, lyrics, live wallpaper and widgets",
+  "main": "src/main/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "author": "tylerjkells",
+  "build": {
+    "appId": "com.underglow.light",
+    "productName": "Underglow",
+    "asar": false,
+    "files": [
+      "src/**/*",
+      "package.json",
+      "NOTICE.md"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Underglow-Setup-${version}.${ext}",
+      "shortcutName": "Underglow",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'"><title>Sound Effects</title><link rel="stylesheet" href="effects.css"></head>
+<body>
+  <div id="panel">
+    <div class="glass"><div class="frost"></div><div class="tint"></div></div>
+    <div class="content">
+      <header>
+        <div class="titles"><div class="title">Sound Effects</div><div class="sub">On the song playing now</div></div>
+        <button class="small" id="reset" disabled>Reset</button>
+      </header>
+      <section id="tiles"></section>
+      <section class="group" id="reverb">
+        <div class="head"><span class="label">Reverb</span><button class="switch" data-key="reverb" aria-label="Reverb"><i></i></button></div>
+        <div class="body">
+          <div class="segmented"><button data-room="room">Room</button><button data-room="hall">Hall</button><button data-room="cathedral">Cathedral</button></div>
+          <div class="amount"><span class="drop"></span><input type="range" id="amount" min="0.05" max="1" step="0.01"><span class="drop full"></span></div>
+        </div>
+      </section>
+      <section class="group" id="pitch">
+        <div class="head"><span class="label">Pitch</span><span class="value" id="pitch-value">Original</span><button class="undo" id="pitch-undo" title="Original"></button></div>
+        <input type="range" id="pitch-slider" min="-6" max="6" step="1">
+      </section>
+      <section class="group" id="equalizer">
+        <div class="head"><span class="label">Equalizer</span><button class="switch" data-key="equalizer" aria-label="Equalizer"><i></i></button></div>
+        <div class="body">
+          <div class="preset"><button class="small" id="preset"><span></span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="menu" id="presets" hidden></div></div>
+          <div class="bands" id="bands"></div>
+        </div>
+      </section>
+      <p class="note">8D Audio is best with headphones. The song's speed stays the app's own.</p>
+    </div>
+  </div>
+  <script type="module" src="effects.js"></script>
+</body></html>

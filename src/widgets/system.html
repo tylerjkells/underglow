@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'">
+<title>Underglow System</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  /* Underglow's own (main/system.js): a line each for the processor, memory, graphics, network and disks, with the last
+     two minutes drawn beside the busy ones. */
+  #widget { width: calc(330px * var(--s)); }
+  #rows { display: flex; flex-direction: column; gap: calc(11px * var(--s)); margin-top: calc(10px * var(--s)); }
+  .row { display: grid; grid-template-columns: calc(66px * var(--s)) 1fr calc(112px * var(--s)); align-items: center; gap: calc(10px * var(--s)); }
+  .row .name { font-size: calc(10.5px * var(--s)); font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; opacity: 0.62; }
+  .row .value { font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; font-weight: 300; font-size: calc(19px * var(--s)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .value small { font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; font-weight: 400; font-size: calc(11.5px * var(--s)); opacity: 0.62; margin-left: 0.3em; }
+  .row canvas { width: calc(112px * var(--s)); height: calc(24px * var(--s)); display: block; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3)); }
+  .bar { height: calc(5px * var(--s)); border-radius: 99px; background: rgba(255, 255, 255, 0.18); overflow: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+  .bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, rgb(var(--tint-2)), rgb(var(--tint))); transition: width 0.6s, background 1.2s; }
+  .bar.full i { background: #ff8a7a; }
+</style>
+</head>
+<body>
+<div id="widget">
+  <div class="caps">This PC</div>
+  <div id="rows"></div>
+</div>
+<script type="module" src="system.js"></script>
+</body>
+</html>

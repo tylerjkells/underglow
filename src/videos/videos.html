@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'"><title>Your Videos</title><link rel="stylesheet" href="videos.css"></head>
+<body>
+  <header>
+    <div class="titles"><h1>Your Videos</h1><div class="sub" id="count"></div></div>
+    <button class="add" id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add Video…</button>
+    <button id="close" title="Close"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg></button>
+  </header>
+  <main id="list"></main>
+  <div class="empty" id="empty" hidden>
+    <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 6v12M17 6v12"/></svg>
+    <div class="big">No videos yet</div>
+    <div class="small">Add a video and it stays here, ready to put back on your desktop.</div>
+  </div>
+  <script type="module" src="videos.js"></script>
+</body></html>

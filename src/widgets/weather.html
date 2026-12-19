@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'">
+<title>Underglow Weather</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  /* Underglow's own (main/weather.js): the temperature large, what the sky does, the next hours, the next days. */
+  #widget { width: calc(390px * var(--s)); }
+  .now { display: flex; align-items: center; gap: calc(14px * var(--s)); }
+  #temp { font-size: calc(76px * var(--s)); }
+  .about { display: flex; flex-direction: column; gap: calc(3px * var(--s)); min-width: 0; flex: 1; }
+  #what { font-size: calc(19px * var(--s)); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #hilo, #more { font-size: calc(13px * var(--s)); }
+  #more { margin-top: calc(8px * var(--s)); }
+  #hours { display: flex; justify-content: space-between; }
+  .hour { display: flex; flex-direction: column; align-items: center; gap: calc(5px * var(--s)); min-width: calc(44px * var(--s)); }
+  .hour .t { font-size: calc(15px * var(--s)); }
+  .rain { font-size: calc(10px * var(--s)); font-weight: 600; color: rgb(var(--tint)); opacity: 0.9; min-height: calc(12px * var(--s)); transition: color 1.2s; }
+  #days { display: flex; flex-direction: column; gap: calc(6px * var(--s)); }
+  .day { display: grid; grid-template-columns: calc(54px * var(--s)) calc(26px * var(--s)) calc(34px * var(--s)) calc(34px * var(--s)) 1fr calc(34px * var(--s)); align-items: center; gap: calc(6px * var(--s)); font-size: calc(14px * var(--s)); }
+  .day .lo { text-align: right; opacity: 0.62; }
+  .day .hi { text-align: right; }
+  .range { position: relative; height: calc(4px * var(--s)); border-radius: 99px; background: rgba(255, 255, 255, 0.18); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+  .range i { position: absolute; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, rgb(var(--tint-2)), rgb(var(--tint))); transition: background 1.2s; }
+</style>
+</head>
+<body>
+<div id="widget">
+  <div id="setup-part" class="hidden"><div class="caps">Weather</div><div id="setup" class="setup" data-do="settings"></div></div>
+  <div id="main" class="hidden">
+    <div class="now">
+      <div id="sky"></div>
+      <div id="temp" class="display"></div>
+      <div class="about">
+        <div id="city" class="caps"></div>
+        <div id="what"></div>
+        <div id="hilo" class="faint"></div>
+      </div>
+    </div>
+    <div id="more" class="faint"></div>
+    <div id="hours-part"><div class="rule"></div><div id="hours"></div></div>
+    <div id="days-part"><div class="rule"></div><div id="days"></div></div>
+  </div>
+</div>
+<script type="module" src="weather.js"></script>
+</body>
+</html>

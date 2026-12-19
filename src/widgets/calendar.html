@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'">
+<title>Underglow Calendar</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  /* Underglow's own (main/calendar.js): the next thing, large, and how soon; then the rest, by day. */
+  #widget { width: calc(360px * var(--s)); }
+  #next-title { font-size: calc(26px * var(--s)); margin-top: calc(6px * var(--s)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #next-when { font-size: calc(13px * var(--s)); margin-top: calc(5px * var(--s)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #soon { font-weight: 600; }
+  #rest { display: flex; flex-direction: column; gap: calc(5px * var(--s)); }
+  .day { margin-top: calc(6px * var(--s)); }
+  .day:first-child { margin-top: 0; }
+  .event { display: grid; grid-template-columns: calc(8px * var(--s)) calc(66px * var(--s)) 1fr; align-items: baseline; gap: calc(8px * var(--s)); font-size: calc(14px * var(--s)); }
+  .event .dot { width: calc(7px * var(--s)); height: calc(7px * var(--s)); border-radius: 50%; align-self: center; box-shadow: 0 0 5px rgba(0, 0, 0, 0.3); }
+  .event .time { font-size: calc(12.5px * var(--s)); opacity: 0.7; white-space: nowrap; }
+  .event .what { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .none { font-size: calc(14px * var(--s)); opacity: 0.7; margin-top: calc(6px * var(--s)); }
+</style>
+</head>
+<body>
+<div id="widget">
+  <div id="setup-part" class="hidden"><div class="caps">Calendar</div><div id="setup" class="setup" data-do="settings"></div></div>
+  <div id="main" class="hidden">
+    <div id="label" class="caps">Up next</div>
+    <div id="next">
+      <div id="next-title" class="display"></div>
+      <div id="next-when"><span id="soon" class="tinted"></span><span id="next-time" class="faint"></span></div>
+    </div>
+    <div id="rest-part"><div class="rule"></div><div id="rest"></div></div>
+  </div>
+</div>
+<script type="module" src="calendar.js"></script>
+</body>
+</html>

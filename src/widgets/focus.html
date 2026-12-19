@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>Underglow Focus</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  /* Underglow's own (main/focus.js): a ring that empties as the time goes, the time in it, the rounds under it. */
+  #widget { width: calc(210px * var(--s)); display: flex; flex-direction: column; align-items: center; }
+  .ring { position: relative; width: calc(170px * var(--s)); height: calc(170px * var(--s)); margin-top: calc(8px * var(--s)); }
+  .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35)); overflow: visible; }
+  .ring circle { fill: none; stroke-width: 3; }
+  .ring .track { stroke: rgba(255, 255, 255, 0.16); }
+  .ring .left { stroke: rgb(var(--tint)); stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke 1.2s; }
+  .ring.break .left { stroke: rgb(var(--tint-2)); }
+  .inside { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(4px * var(--s)); }
+  #time { font-size: calc(42px * var(--s)); font-variant-numeric: tabular-nums; }
+  #phase { font-size: calc(12px * var(--s)); }
+  #widget.paused #time { opacity: 0.7; }
+  #dots { display: flex; gap: calc(6px * var(--s)); margin-top: calc(12px * var(--s)); }
+  #dots i { width: calc(7px * var(--s)); height: calc(7px * var(--s)); border-radius: 50%; background: rgba(255, 255, 255, 0.22); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: background 0.4s; }
+  #dots i.done { background: rgb(var(--tint)); }
+  #dots i.now { background: rgba(255, 255, 255, 0.7); }
+  .buttons { display: flex; gap: calc(18px * var(--s)); margin-top: calc(12px * var(--s)); align-items: center; }
+  .buttons button { all: unset; cursor: pointer; display: grid; place-items: center; width: calc(30px * var(--s)); height: calc(30px * var(--s)); border-radius: 50%; opacity: 0.8; transition: opacity 0.2s, background 0.2s; }
+  .buttons button:hover { opacity: 1; background: rgba(255, 255, 255, 0.12); }
+  .buttons button.main { width: calc(40px * var(--s)); height: calc(40px * var(--s)); background: rgba(255, 255, 255, 0.14); opacity: 1; }
+  .buttons button.main:hover { background: rgba(255, 255, 255, 0.24); }
+  .buttons svg { width: 55%; height: 55%; }
+  #today { font-size: calc(11.5px * var(--s)); margin-top: calc(10px * var(--s)); }
+</style>
+</head>
+<body>
+<div id="widget" class="paused">
+  <div class="caps">Focus</div>
+  <div id="ring" class="ring">
+    <svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="46"/><circle id="left" class="left" cx="50" cy="50" r="46"/></svg>
+    <div class="inside">
+      <div id="time" class="display">25:00</div>
+      <div id="phase" class="faint">Focus</div>
+    </div>
+  </div>
+  <div id="dots"></div>
+  <div class="buttons">
+    <button data-do="reset" title="Start over"><svg class="icon" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.7h3.7"/></svg></button>
+    <button id="toggle" class="main" data-do="toggle" title="Start"><svg class="icon" viewBox="0 0 24 24"><path id="toggle-shape" d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button>
+    <button data-do="skip" title="Skip to next"><svg class="icon" viewBox="0 0 24 24"><path d="M6 5.5v13l9-6.5z" fill="currentColor"/><path d="M18 5.5v13"/></svg></button>
+  </div>
+  <div id="today" class="faint"></div>
+</div>
+<script type="module" src="focus.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Underglow</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; img-src 'self' data:"></head>
+<body>
+<script type="module">
+  import { startMeter, passOn } from './audio.js';
+  import { trayIcon } from './trayicon.js';
+  const api = window.ibaila;
+  // The one place the PC's sound is listened to: the light windows hear what it measures over a BroadcastChannel
+  // (audio.js); the app hears only the tray ring's beat (passOn).
+  startMeter(location.search.includes('windows') ? 'windows' : 'loopback', passOn())
+    .then((meter) => {
+      api.listen('listen', (on) => meter.listen(Boolean(on)));
+      // Ready: told now whether music plays (what was said while the meter was starting went unheard).
+      api.send('audio-ready');
+    })
+    .catch((e) => console.error('Audio failed:', e));
+  // The tray icon: the song's artwork in a ring of the light's colors, drawn once per song at every step of the beat;
+  // the app swaps them as the music beats.
+  api.listen('tray-draw', async ({ id, url, style }) => {
+    try { api.send('tray-icons', { id, ...(await trayIcon(url, style, [0, 0.25, 0.5, 0.75, 1])) }); }
+    catch (e) { console.error('Tray icon failed:', e?.message || e); api.send('tray-icons', { id, beats: null }); }
+  });
+</script>
+</body></html>

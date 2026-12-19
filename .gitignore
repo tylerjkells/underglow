@@ -1,0 +1,16 @@
+node_modules/
+dist/
+out/
+*.log
+.env
+.env.*
+!.env.example
+
+# Underglow's own files live in %APPDATA%\Underglow, never here. In case one is copied in: settings.json can hold a private
+# calendar link, and listening.json is what you listened to.
+/settings.json
+/settings.json.broken
+/listening.json
+/news.json
+/folders.json
+/lyrics-picks.json

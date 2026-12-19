@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'">
+<title>Underglow Listening</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  /* Underglow's own (main/listening.js): today's listening, the week's in bars, the top artists, the last songs. */
+  #widget { width: calc(340px * var(--s)); }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: calc(12px * var(--s)); margin-top: calc(6px * var(--s)); }
+  #today { font-size: calc(44px * var(--s)); }
+  #today small { font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; font-size: calc(14px * var(--s)); font-weight: 400; opacity: 0.62; margin-left: 0.4em; letter-spacing: 0; }
+  #week { display: flex; align-items: flex-end; gap: calc(5px * var(--s)); height: calc(46px * var(--s)); }
+  .bar { display: flex; flex-direction: column; align-items: center; gap: calc(3px * var(--s)); height: 100%; justify-content: flex-end; }
+  .bar i { width: calc(9px * var(--s)); border-radius: 99px; background: rgba(255, 255, 255, 0.42); min-height: calc(3px * var(--s)); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: height 0.6s; }
+  .bar.today i { background: linear-gradient(rgb(var(--tint)), rgb(var(--tint-2))); }
+  .bar span { font-size: calc(9px * var(--s)); font-weight: 600; opacity: 0.55; }
+  #week-total { font-size: calc(12.5px * var(--s)); margin-top: calc(6px * var(--s)); }
+  .list { display: flex; flex-direction: column; gap: calc(5px * var(--s)); margin-top: calc(7px * var(--s)); }
+  .line { display: grid; grid-template-columns: calc(16px * var(--s)) 1fr auto; gap: calc(8px * var(--s)); align-items: baseline; font-size: calc(14px * var(--s)); }
+  .line.song { grid-template-columns: 1fr auto; }
+  .line .n { font-size: calc(11px * var(--s)); font-weight: 600; opacity: 0.55; }
+  .line .what { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .line .what em { font-style: normal; opacity: 0.62; }
+  .line .much { font-size: calc(12px * var(--s)); opacity: 0.62; white-space: nowrap; }
+  .none { font-size: calc(13px * var(--s)); opacity: 0.6; font-style: italic; margin-top: calc(6px * var(--s)); }
+</style>
+</head>
+<body>
+<div id="widget">
+  <div class="caps">Your listening</div>
+  <div class="head">
+    <div id="today" class="display"></div>
+    <div id="week"></div>
+  </div>
+  <div id="week-total" class="faint"></div>
+  <div id="top-part"><div class="rule"></div><div class="caps">Top artists · 7 days</div><div id="top" class="list"></div></div>
+  <div id="recent-part"><div class="rule"></div><div class="caps">Recently played</div><div id="recent" class="list"></div></div>
+  <div id="none" class="none hidden">Play something: Underglow starts counting now.</div>
+</div>
+<script type="module" src="listening.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+/* The headlines: thin white type straight on the wallpaper, a soft shadow under it so it reads on light pictures too.
+   --s is the widget's size; --tint the playing song's color (or white). */
+:root { --s: 1; --tint: 255, 255, 255; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; -webkit-user-select: none; cursor: default; }
+
+#news {
+  position: absolute; left: 24px; top: 18px; width: calc(540px * var(--s));
+  color: #fff; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 16px rgba(0, 0, 0, 0.22);
+}
+
+#when { margin-bottom: calc(16px * var(--s)); }
+#when.hidden { display: none; }
+#time { font-weight: 300; font-size: calc(88px * var(--s)); line-height: 1.02; letter-spacing: -0.01em; white-space: nowrap; }
+#time.hidden { display: none; }
+#ampm { font-size: 0.33em; margin-left: 0.55em; position: relative; top: -0.5em; letter-spacing: 0.03em; opacity: 0.9; }
+#date { font-weight: 300; font-size: calc(32px * var(--s)); line-height: 1.3; margin-top: calc(6px * var(--s)); white-space: nowrap; letter-spacing: -0.005em; }
+#date.hidden { display: none; }
+
+/* The headlines: one line each. They turn over a page at a time, like a drum. */
+#rows { list-style: none; perspective: calc(600px * var(--s)); }
+.row {
+  position: relative; display: flex; align-items: baseline; gap: calc(12px * var(--s));
+  height: calc(31px * var(--s)); font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: calc(16.5px * var(--s)); line-height: calc(31px * var(--s)); transform-origin: 50% 50%;
+}
+.row .title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: 0.94; transition: opacity 0.2s; }
+.row .words { white-space: nowrap; }
+.row .meta {
+  flex: none; display: flex; align-items: baseline; gap: calc(6px * var(--s)); max-width: 40%;
+  font-size: calc(10.5px * var(--s)); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.6;
+  transition: opacity 0.2s;
+}
+.row .meta b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .meta em { font-style: normal; font-weight: 500; opacity: 0.85; white-space: nowrap; text-transform: none; letter-spacing: 0.03em; }
+.row .topic {
+  font-style: normal; color: rgb(var(--tint)); border: 1px solid rgba(var(--tint), 0.55); border-radius: 999px;
+  padding: 0 calc(6px * var(--s)); line-height: calc(15px * var(--s)); white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; max-width: calc(110px * var(--s)); transition: color 1.2s, border-color 1.2s;
+}
+/* Just in (the last 45 minutes): a dot of the song's color by it. */
+.row.fresh::before {
+  content: ''; position: absolute; left: calc(-12px * var(--s)); top: 50%; width: calc(5px * var(--s)); height: calc(5px * var(--s));
+  margin-top: calc(-2.5px * var(--s)); border-radius: 50%; background: rgb(var(--tint)); box-shadow: 0 0 6px rgba(var(--tint), 0.8);
+  transition: background 1.2s;
+}
+.row.story { cursor: pointer; }
+.row.story:hover .title { opacity: 1; }
+.row.story:hover .meta { opacity: 0.9; }
+.row.story:hover .words { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; text-decoration-color: rgba(255, 255, 255, 0.45); }
+.row.empty .title { opacity: 0.6; font-style: italic; }
+.row.blank { visibility: hidden; }
+
+/* A headline too long for its line glides along while the pointer is on it. */
+.row.gliding .title { text-overflow: clip; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); }
+.row.gliding .words { display: inline-block; animation: glide var(--glide, 4s) ease-in-out 0.6s infinite alternate; }
+@keyframes glide { to { transform: translateX(var(--shift, 0)); } }
+
+/* The pages: a dot each, the one shown a little bar that fills while it stays. */
+#dots { display: flex; gap: calc(11px * var(--s)); margin-top: calc(16px * var(--s)); height: calc(11px * var(--s)); align-items: center; }
+#dots.hidden { visibility: hidden; }
+.dot {
+  position: relative; width: calc(11px * var(--s)); height: calc(11px * var(--s)); border-radius: 999px; overflow: hidden;
+  background: rgba(255, 255, 255, 0.32); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); cursor: pointer;
+  transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.3s;
+}
+.dot:hover { background: rgba(255, 255, 255, 0.55); }
+.dot.on { width: calc(30px * var(--s)); background: rgba(255, 255, 255, 0.38); }
+.dot i { position: absolute; inset: 0; background: rgb(var(--tint)); transform-origin: 0 50%; transform: scaleX(0); transition: background 1.2s; }
+.dot.on i { transform: scaleX(var(--done, 0)); }

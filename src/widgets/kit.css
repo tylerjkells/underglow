@@ -1,0 +1,28 @@
+/* Underglow's own widgets, all alike: white type straight on the wallpaper, as thin as the headlines', a soft shadow under
+   it; or, with "Dark backdrop" on, on a card of smoked glass. --s is the widget's size, --tint the song's color. */
+:root { --s: 1; --tint: 255, 255, 255; --tint-2: 235, 235, 240; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; -webkit-user-select: none; cursor: default; }
+
+#widget {
+  position: absolute; left: 24px; top: 18px; width: max-content; color: #fff;   /* its own width, not the window's */
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; font-size: calc(14px * var(--s));
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 16px rgba(0, 0, 0, 0.22);
+}
+#widget.backdrop {
+  padding: calc(16px * var(--s)) calc(18px * var(--s)); border-radius: calc(18px * var(--s));
+  background: rgba(16, 16, 20, 0.42); border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+}
+
+/* The parts most widgets have. */
+.display { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-weight: 300; letter-spacing: -0.01em; line-height: 1.05; }
+.caps { font-size: calc(10.5px * var(--s)); font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; opacity: 0.62; }
+.faint { opacity: 0.62; }
+.tinted { color: rgb(var(--tint)); transition: color 1.2s; }
+.rule { height: 1px; background: rgba(255, 255, 255, 0.16); margin: calc(12px * var(--s)) 0; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); }
+.setup { cursor: pointer; opacity: 0.8; font-style: italic; padding: calc(6px * var(--s)) 0; }
+.setup:hover { opacity: 1; text-decoration: underline; text-underline-offset: 0.2em; }
+.hidden { display: none !important; }
+svg.icon { display: block; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3)); }

@@ -1,0 +1,46 @@
+/* The keys under Underglow's own player designs (underglow-kit.js keys). Sizes in the player's points: times --s. */
+.hk-keys { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: calc(18px * var(--s));
+  font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; color: #fff; }
+.hk-keys button { all: unset; box-sizing: border-box; cursor: default; display: grid; place-items: center; position: relative; }
+.hk-transport, .hk-side { display: flex; align-items: center; gap: calc(10px * var(--s)); }
+.hk-glyph { display: grid; place-items: center; width: 100%; height: 100%; }
+.hk-glyph svg { width: 46%; height: 46%; }
+.hk-keys .hk-source { width: calc(34px * var(--s)); height: calc(34px * var(--s)); border-radius: 50%; }
+.hk-keys .hk-source .hk-logo, .hk-keys .hk-source .hk-neutral { display: grid; place-items: center; width: 100%; height: 100%; }
+.hk-keys .hk-source .hk-logo svg { width: 100%; height: 100%; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3)); }
+.hk-keys .hk-source .hk-neutral svg { width: 55%; height: 55%; opacity: 0.8; }
+.hk-idle .hk-transport { opacity: 0.45; }
+
+/* The turntable's: a slim pill of smoked glass, round keys, the play key a white disc. */
+.hk-keys.tt { left: 50%; right: auto; width: calc(430px * var(--s)); transform: translateX(-50%); border-radius: calc(32px * var(--s));
+  background: linear-gradient(180deg, rgba(42, 42, 48, 0.78), rgba(20, 20, 24, 0.82)); border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 calc(14px * var(--s)) calc(30px * var(--s)) rgba(0, 0, 0, 0.35); }
+.hk-keys.tt .hk-key { width: calc(42px * var(--s)); height: calc(42px * var(--s)); border-radius: 50%; color: rgba(255, 255, 255, 0.92);
+  transition: background-color 0.15s ease, transform 0.15s ease; }
+.hk-keys.tt .hk-key:hover { background: rgba(255, 255, 255, 0.1); }
+.hk-keys.tt .hk-key:active { transform: scale(0.92); }
+.hk-keys.tt .hk-main { width: calc(50px * var(--s)); height: calc(50px * var(--s)); background: #f4f1ea; color: #141417; }
+.hk-keys.tt .hk-main:hover { background: #fff; }
+.hk-keys.tt .hk-quiet { color: rgba(255, 255, 255, 0.55); }
+.hk-keys.tt .hk-quiet .hk-glyph svg { width: 40%; height: 40%; }
+.hk-keys.tt .hk-on { color: var(--tint, #fff); }
+
+/* The cassette's: a deck's piano keys, each standing up, the play key latched down while the song plays. */
+.hk-keys.deck { left: 50%; right: auto; width: calc(470px * var(--s)); transform: translateX(-50%); gap: calc(14px * var(--s));
+  border-radius: calc(14px * var(--s)); padding: 0 calc(12px * var(--s));
+  background: linear-gradient(180deg, #2d2d33, #1a1a1e); border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 calc(14px * var(--s)) calc(30px * var(--s)) rgba(0, 0, 0, 0.38); }
+.hk-keys.deck .hk-transport, .hk-keys.deck .hk-side { gap: calc(6px * var(--s)); }
+.hk-keys.deck .hk-key { width: calc(58px * var(--s)); height: calc(44px * var(--s)); border-radius: calc(7px * var(--s));
+  grid-template-rows: 1fr auto; padding: calc(5px * var(--s)) 0 calc(4px * var(--s)); color: #e9e4d8;
+  background: linear-gradient(180deg, #47474f, #2f2f35); box-shadow: 0 calc(4px * var(--s)) 0 #101013, inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transform: translateY(calc(-2px * var(--s))); transition: transform 0.08s ease, box-shadow 0.08s ease; }
+.hk-keys.deck .hk-key:hover { background: linear-gradient(180deg, #52525b, #36363d); }
+.hk-keys.deck .hk-key:active, .hk-keys.deck .hk-down { transform: translateY(calc(2px * var(--s))); box-shadow: 0 0 0 #101013, inset 0 calc(2px * var(--s)) calc(4px * var(--s)) rgba(0, 0, 0, 0.45); }
+.hk-keys.deck .hk-down { background: linear-gradient(180deg, #3a3a41, #29292e); }
+.hk-keys.deck .hk-down .hk-glyph { color: var(--tint, #fff); }
+.hk-keys.deck .hk-glyph svg { width: calc(15px * var(--s)); height: calc(15px * var(--s)); }
+.hk-keys.deck .hk-word { font-size: calc(8px * var(--s)); letter-spacing: 0.16em; font-weight: 600; opacity: 0.62; }
+.hk-keys.deck .hk-quiet { width: calc(46px * var(--s)); color: rgba(233, 228, 216, 0.7); }
+.hk-keys.deck .hk-on .hk-glyph { color: var(--tint, #fff); }
+.hk-keys.deck .hk-source { width: calc(32px * var(--s)); height: calc(32px * var(--s)); }

@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'">
+<title>Underglow Visualizer</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  /* Underglow's own (main/visualizer.js): the last few seconds of the music, spreading out from the middle. */
+  #widget { width: calc(470px * var(--s)); }
+  canvas { display: block; width: calc(470px * var(--s)); height: calc(70px * var(--s)); }
+  #song { text-align: center; font-size: calc(12.5px * var(--s)); margin-top: calc(6px * var(--s)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.75; transition: opacity 0.6s; }
+  #song em { font-style: normal; opacity: 0.7; }
+  #song.quiet { opacity: 0; }
+</style>
+</head>
+<body>
+<div id="widget">
+  <canvas id="strip"></canvas>
+  <div id="song" class="quiet"></div>
+</div>
+<script type="module" src="visualizer.js"></script>
+</body>
+</html>
