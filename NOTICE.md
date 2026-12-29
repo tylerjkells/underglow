@@ -25,7 +25,7 @@ it "Underglow", and make the edits listed under each one.
 | `src/stickermaker/`, `src/shared/` | the sticker cutter and shared page code | — |
 | `src/i18n/` | the translations (9 languages) | — |
 | `src/helpers/smtc.ps1` | reads what Windows says is playing | — |
-| `src/helpers/spotify-agent.ps1` | presses Play in the Spotify app (UI Automation) | — |
+| `src/helpers/spotify-agent.ps1` | presses Play in the Spotify app (UI Automation) | Also loads Underglow's own `spotify-library.ps1` |
 | `src/helpers/loopback.ps1` | hears one app's sound (Windows process loopback) | — |
 | `src/helpers/effects.ps1` | the sound effects (an audio-processing object on the music app) | Its "turned down" marker lives in `%APPDATA%\Underglow` |
 | `src/helpers/desktop-layer.ps1` | puts the wallpaper behind the desktop icons | — |
@@ -37,7 +37,8 @@ it "Underglow", and make the edits listed under each one.
 
 ## Underglow's own
 
-Everything in `src/main/` is new, and so are `src/helpers/run.ps1` and `src/stickers/`.
+Everything in `src/main/` is new, and so are `src/helpers/run.ps1`, `src/helpers/spotify-library.ps1` (reads and plays
+the user's playlists), `src/stickers/`, `src/cornerlyrics/` (lyrics over apps) and `src/switcher/` (the playlist switcher).
 
 Underglow also has its own player designs and lyric styles. They were written for Underglow from scratch, on the same page API
 as the free Albums player and the free lyric styles. No code, artwork, names or ideas were taken from the paid packs,

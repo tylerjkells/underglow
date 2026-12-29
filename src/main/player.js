@@ -72,6 +72,36 @@ class Player {
     return false;
   }
 
+  /** One of the user's Spotify playlists (main/spotifylists.js), always in Spotify; true once something of it plays. */
+  async playList(entry) {
+    const pick = ++this.pick;
+    this.setStarting(null);
+    this.underglow.files?.release();
+    const before = this.underglow.nowPlaying.songKey();
+    const answer = await this.agent.ask({ do: 'playlist', name: entry.name, rest: entry.rest }, PLAY_TIMEOUT_MS);
+    if (pick !== this.pick) return false;
+    const started = answer.ok === true && (answer.already || await this.confirm('album', '', before));
+    if (!started) console.warn(`[play] playlist didn't start: ${answer.error || 'nothing new played'}`);
+    return Boolean(started);
+  }
+
+  /** A song of Spotify's queue, by its own button on the queue's page: the queue goes on from it. */
+  async playFromQueue(song, nth) {
+    const pick = ++this.pick;
+    const starting = { id: `track:${pick}`, title: song.title, artist: song.artist, picture: song.cover, album: false, mark: SERVICES.spotify.mark };
+    this.setStarting(starting);
+    const answer = await this.agent.ask({ do: 'play-queue', title: song.title, artist: song.artist, nth }, PLAY_TIMEOUT_MS);
+    if (pick !== this.pick) return false;
+    const started = answer.ok === true && await this.confirm('track', song.title, '');
+    if (pick !== this.pick) return false;
+    if (started) { this.setStarting(null); return true; }
+    console.warn(`[play] song of the queue didn't start: ${answer.error || 'nothing new played'}`);
+    this.setStarting({ ...starting, failed: true });
+    setTimeout(() => { if (pick === this.pick) this.setStarting(null); }, FAILED_SHOWN_MS);
+    this.underglow.spotifyQueue.later(0);
+    return false;
+  }
+
   /** Waits for Windows to say the pick plays: the song by its title, an album by any new song starting. */
   confirm(kind, title, before) {
     const { nowPlaying } = this.underglow;

@@ -37,6 +37,14 @@ function translateStatic() {
   }
   if (strings[document.title]) document.title = strings[document.title];
 }
+/** Dimmed or faded out to spare the screen (main/screencare.js): slowly down, quickly up. */
+ipcRenderer.on('brightness', (_event, value) => {
+  const { style } = document.documentElement;
+  const isUp = value >= Number(style.opacity || 1);
+  style.transition = `opacity ${isUp ? 0.35 : 4}s ease`;
+  style.opacity = value === 1 ? '' : String(value);
+});
+
 if (i18n.lang !== 'en') document.addEventListener('DOMContentLoaded', translateStatic, { once: true });
 
 contextBridge.exposeInMainWorld('ibaila', {

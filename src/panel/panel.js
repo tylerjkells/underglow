@@ -265,6 +265,10 @@ function show(next) {
     layOutRows();
     return;
   }
+  // The queue moved on: the songs played go, the ones after them rise to their places.
+  const passed = next.movesOn && old?.movesOn && order.length === oldIDs.length ? oldIDs.indexOf(newIDs[0]) : -1;
+  const staying = oldIDs.length - passed;
+  if (passed > 0 && staying <= newIDs.length && oldIDs.slice(passed).join('\n') === newIDs.slice(0, staying).join('\n')) { moveOn(passed, staying); return; }
   if (oldIDs.join('\n') !== newIDs.join('\n') || !old) {
     scroll = 0;
     hovered = null;
@@ -299,6 +303,32 @@ function show(next) {
     if (slot > 0) { climb(next.playing, slot); return; }
   }
   layOutRows();
+}
+
+function moveOn(passed, staying) {
+  const stood = new Map(order.map((index, slot) => [index, slot]));
+  const away = scroll;
+  const moved = new Map();
+  const leaving = [];
+  for (const [index, row] of rows) {
+    if (index < passed) { leaving.push(row.el); continue; }
+    row.el.dataset.index = String(index - passed);
+    moved.set(index - passed, row);
+  }
+  rows.clear();
+  for (const [index, row] of moved) rows.set(index, row);
+  order = model.songs.map((_, i) => i);
+  scroll = 0;
+  hovered = null;
+  climbing = performance.now() + 620;
+  if (heroSong != null) { heroSong = null; stand3D(false); }
+  leave(leaving, true);
+  layOutRows();
+  for (let i = 0; i < staying; i++) {
+    const from = ((stood.get(i + passed) ?? i) - i) * m.rowHeight - away;
+    rows.get(i)?.el.animate([{ transform: `translateY(${from}px)` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' });
+  }
+  setTimeout(() => layOutRows(), 640);
 }
 
 /** The scroll that brings `song`'s row to the middle of the list, as far as the list goes. */
@@ -560,13 +590,13 @@ document.addEventListener('wheel', (event) => {
 let press = null;
 document.addEventListener('pointerdown', (event) => {
   if (event.button !== 0) return;
-  press = { x: event.screenX, y: event.screenY, at: performance.now(), target: event.target, dragging: false };
+  press = { x: event.screenX, y: event.screenY, grab: { x: event.clientX, y: event.clientY }, at: performance.now(), target: event.target, dragging: false };
   document.body.setPointerCapture(event.pointerId);
 });
 document.addEventListener('pointermove', (event) => {
   if (!press || press.dragging) return;
   const far = Math.hypot(event.screenX - press.x, event.screenY - press.y);
-  if (far > 12 && (far > 30 || performance.now() - press.at > 180)) { press.dragging = true; api.send('panel-drag', 'start'); }
+  if (far > 12 && (far > 30 || performance.now() - press.at > 180)) { press.dragging = true; api.send('panel-drag', 'start', press.grab); }
 });
 // However the press ends, a drag ends with it.
 for (const name of ['pointercancel', 'lostpointercapture']) {

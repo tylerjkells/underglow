@@ -363,76 +363,6 @@ function Play($c) {
   return $answer
 }
 
-# ---- an app's own volume ----
-
-# The volume the mixer shows for an app (Spotify, a browser): Core Audio's audio sessions, each process's own.
-Add-Type -TypeDefinition @'
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Runtime.InteropServices;
-[Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-interface IIBailaDeviceEnumerator { int NotImpl1(); [PreserveSig] int GetDefaultAudioEndpoint(int flow, int role, out IIBailaDevice device); }
-[Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-interface IIBailaDevice { [PreserveSig] int Activate(ref Guid iid, int context, IntPtr parameters, [MarshalAs(UnmanagedType.IUnknown)] out object result); }
-[Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-interface IIBailaSessionManager { int NotImpl1(); int NotImpl2(); [PreserveSig] int GetSessionEnumerator(out IIBailaSessions sessions); }
-[Guid("E2F5BB11-0570-40CA-ACDD-3AA01277DEE8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-interface IIBailaSessions { [PreserveSig] int GetCount(out int count); [PreserveSig] int GetSession(int index, out IIBailaSession session); }
-[Guid("bfb7ff88-7239-4fc9-8fa2-07c950be9c6d"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-interface IIBailaSession { int N0(); int N1(); int N2(); int N3(); int N4(); int N5(); int N6(); int N7(); int N8(); int N9(); int N10(); [PreserveSig] int GetProcessId(out int pid); }
-[Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-interface IIBailaSimpleVolume { [PreserveSig] int SetMasterVolume(float level, ref Guid context); [PreserveSig] int GetMasterVolume(out float level); }
-public static class IBailaVolume {
-    static List<IIBailaSimpleVolume> Of(string name) {
-        var found = new List<IIBailaSimpleVolume>();
-        // By its CLSID, not a class of its own: the process has one enumerator, and another helper's class for it would
-        // make a "new" fail its cast.
-        var enumerator = (IIBailaDeviceEnumerator)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")));
-        IIBailaDevice device;
-        if (enumerator.GetDefaultAudioEndpoint(0, 1, out device) != 0) return found;
-        var iid = typeof(IIBailaSessionManager).GUID;
-        object manager;
-        if (device.Activate(ref iid, 23, IntPtr.Zero, out manager) != 0) return found;
-        IIBailaSessions sessions;
-        ((IIBailaSessionManager)manager).GetSessionEnumerator(out sessions);
-        int count; sessions.GetCount(out count);
-        for (int i = 0; i < count; i++) {
-            IIBailaSession session; sessions.GetSession(i, out session);
-            int pid; session.GetProcessId(out pid);
-            string process = "";
-            try { process = Process.GetProcessById(pid).ProcessName; } catch { continue; }
-            if (string.Equals(process, name, StringComparison.OrdinalIgnoreCase)) found.Add((IIBailaSimpleVolume)session);
-        }
-        return found;
-    }
-    public static float Get(string name) {
-        foreach (var volume in Of(name)) { float level; if (volume.GetMasterVolume(out level) == 0) return level; }
-        return -1;
-    }
-    public static bool Set(string name, float level) {
-        var guid = Guid.Empty; bool any = false;
-        foreach (var volume in Of(name)) { volume.SetMasterVolume(Math.Max(0, Math.Min(1, level)), ref guid); any = true; }
-        return any;
-    }
-}
-'@
-
-function Volume($c) {
-  # The app as Windows' media controls name it ("Spotify.exe", "Chrome", "MSEdge"): its process's name.
-  $name = ([string]$c.app) -replace '\.exe$', '' -replace '^.*!', ''
-  # Apple Music names itself by its package ("AppleInc.AppleMusicWin_nzyj5cx40ttqa!App"): its process is AppleMusic. Cut
-  # to its "App", no sound was found and the slider moved nothing (a customer's log, 2026-11-17).
-  if (([string]$c.app) -match 'AppleMusic') { $name = 'AppleMusic' }
-  elseif (([string]$c.app) -match 'iTunes') { $name = 'iTunes' }
-  elseif ($name -match '^(chrome|msedge|firefox|brave|opera|vivaldi|spotify)$' -eq $false) {
-    foreach ($known in @('Spotify', 'chrome', 'msedge', 'firefox', 'brave', 'opera', 'vivaldi')) { if ($name -like "*$known*") { $name = $known } }
-  }
-  if ($null -ne $c.value) { return @{ ok = [IBailaVolume]::Set($name, [float]$c.value) } }
-  $level = [IBailaVolume]::Get($name)
-  return @{ volume = $(if ($level -ge 0) { [math]::Round($level, 3) } else { $null }) }
-}
-
 # ---- Apple Music ----
 # Windows' Apple Music app takes no addresses of songs, but its own search, pages and menus can be worked as a screen
 # reader works them (it names everything; its control IDs don't change with the language): the song found by its own
@@ -865,6 +795,9 @@ function Now($c) {
   return @{ track = $track; album = $album; artists = $artists }
 }
 
+# Underglow's own: the user's playlists.
+. (Join-Path $PSScriptRoot 'spotify-library.ps1')
+
 Say @{ ready = $true }
 while ($true) {
   Arrived
@@ -876,7 +809,10 @@ while ($true) {
   try {
     if ($c.do -eq 'play') { $answer = Play $c }
     elseif ($c.do -eq 'now') { $answer = Now $c }
-    elseif ($c.do -eq 'volume') { $answer = Volume $c }
+    elseif ($c.do -eq 'library') { $answer = Library $c }
+    elseif ($c.do -eq 'playlist') { $answer = PlayList $c }
+    elseif ($c.do -eq 'queue') { $answer = Queue $c }
+    elseif ($c.do -eq 'play-queue') { $answer = PlayQueue $c }
     elseif ($c.do -eq 'apple') {
       $answer = Apple $c
       if ($answer.stuck) {

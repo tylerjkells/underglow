@@ -32,7 +32,7 @@ class News extends DeskWidget {
     const fromSettings = (event) => event.sender === underglow.settingsWin?.win?.webContents;
     ipcMain.handle('news-hello', (event) => (this.owns(event) ? this.model() : null));
     ipcMain.on('news-size', (event, size) => { if (this.owns(event)) this.resize(size || {}); });
-    ipcMain.on('news-drag', (event, phase) => { if (this.owns(event)) this.dragging(phase); });
+    ipcMain.on('news-drag', (event, phase, grab) => { if (this.owns(event)) this.dragging(phase, grab); });
     ipcMain.on('news-open', (event, id) => { if (this.owns(event)) this.openStory(id); });
     ipcMain.on('news-menu', (event) => { if (this.owns(event)) this.menu(); });
     ipcMain.handle('news-catalog', (event) => (fromSettings(event) ? this.catalog() : null));

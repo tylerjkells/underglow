@@ -111,7 +111,15 @@ function groups() {
     ['lyrics', t('Lyrics'), `<div class="line"><span class="grow">${t('Style')}</span>
         <button class="button" data-action="choose-lyrics"><span id="lyrics-look-name"></span> ${CHEVRON}</button></div>
       <span class="label" id="lyrics-font-label">${t('Font')}</span><div class="fonts">${FACES.map((f) =>
-      `<button data-font="${f.key}" style='font: ${f.css.replace('{size}', '17')}'>${escape(f.name)}</button>`).join('')}</div>`],
+      `<button data-font="${f.key}" style='font: ${f.css.replace('{size}', '17')}'>${escape(f.name)}</button>`).join('')}</div>
+      ${block('Lyrics over apps', 'cornerLyrics.isOn', `
+        <p class="note">The line being sung, in a corner over your apps. Clicks go through it, and it fades from under the pointer.</p>
+        ${segments('Corner', 'cornerLyrics.corner', [['topLeft', 'Top left'], ['topRight', 'Top right'], ['bottomLeft', 'Bottom left'], ['bottomRight', 'Bottom right']])}
+        ${segments('Show', 'cornerLyrics.when', [['covered', 'When apps cover the player'], ['always', 'Always']])}
+        ${slider(t('Size'), 'cornerLyrics.size')}
+        ${toggleRow('Song, artist and album', 'cornerLyrics.showSong')}
+        ${toggleRow('Dark backdrop', 'cornerLyrics.backdrop')}${toggleRow(t('Artwork color'), 'cornerLyrics.useArtworkColor')}
+        <p class="note">Ctrl+Alt+L moves it to the next corner. Ctrl+Alt+Shift+L turns it on or off.</p>`)}`],
     ['clock', t('Clock'), block(t('Desktop Clock'), 'clock.isOn', `
       ${slider(t('Size'), 'clock.size')}${slider(t('Height'), 'clock.stretch')}${slider(t('Weight'), 'clock.weight')}${slider(t('Glass Color'), 'clock.tint')}
       ${toggleRow(t('Artwork color'), 'clock.useArtworkColor')}${toggleRow(t('Show date'), 'clock.showDate')}
@@ -146,6 +154,8 @@ function groups() {
       ${lockRow('news.locked', 'news')}`)],
     ['widgets', 'Widgets', widgetBlocks()],
     ['playlist', t('Playlist'), block(t('Desktop Playlist'), 'playlist.isOn', `
+      ${segments('Shows', 'playlist.list', [[null, 'Continue Playing'], ['queue', 'Queue']])}
+      <p class="note">Continue Playing: songs like the one playing. Queue: what Spotify plays next. The playlist’s header switches between them too.</p>
       ${segments(t('Side'), 'playlist.side', [['left', t('Left')], ['right', t('Right')]])}
       ${slider(t('Tilt'), 'playlist.tilt')}${slider(t('Size'), 'playlist.size')}
       ${segments(t('Songs shown'), 'playlist.rows', [[4, '4'], [6, '6'], [8, '8'], [10, '10'], [12, '12']])}
@@ -177,7 +187,15 @@ function groups() {
       ${toggleRow(t('Optimized mode'), 'energy.optimize')}
       <p class="note">${t('Uses less memory: the light is drawn at a lower resolution, fewer covers are kept and live wallpapers play smaller videos.')}</p>
       <hr style="margin:2px 0">
+      ${block('Protect the screen (OLED)', 'screenCare.isOn', `
+        <p class="note">Everything Underglow shows drifts slowly, a pixel at a time, and the edge light goes out five minutes after the music stops.</p>
+        ${toggleRow('Dim what stands still until the mouse is near', 'screenCare.dim')}
+        ${segments('Fade out when away', 'screenCare.away', [[5, '5 min'], [10, '10 min'], [20, '20 min'], [0, 'Never']])}
+        <p class="note">Away: no key or mouse for that long. The player and playlist stay, dimmed, while music plays.</p>`)}
+      <hr style="margin:2px 0">
       <div class="line"><span class="grow">${t('Start with Windows')}</span><label class="switch"><input type="checkbox" id="login"><i></i></label></div>
+      ${toggleRow('Keyboard shortcuts', 'general.shortcuts')}
+      <p class="note">Ctrl+Alt+P switches playlist. Ctrl+Alt+L moves the lyrics over apps.</p>
       <hr style="margin:2px 0">
       ${hello?.licensed ? `<hr style="margin:2px 0">
       <div class="line"><span class="grow">${t('License')}<span class="note" style="display:block">${t('Active on this PC')}</span></span>

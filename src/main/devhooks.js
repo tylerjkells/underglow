@@ -8,6 +8,35 @@ const path = require('path');
 const EVERY_MS = 3000;
 
 const ACTIONS = {
+  // Shown without taking the keyboard from whoever is at the PC.
+  'open-switcher': (underglow) => { underglow.switcher.open(); const { win } = underglow.switcher; win.removeAllListeners('blur'); win.removeAllListeners('ready-to-show'); win.once('ready-to-show', () => win.showInactive()); },
+  'close-switcher': (underglow) => underglow.switcher.close(),
+  // Underglow told a song with timed words plays, 25 s in (the music itself untouched).
+  'corner-pretend': (underglow) => {
+    const { desk } = underglow, real = desk.now.bind(desk), at = Date.now() / 1000;
+    desk.now = () => ({ ...real(), track: { id: 'pretend', title: 'exile', artist: 'Taylor Swift', album: 'folklore', duration: 285 }, playing: true, clock: { seconds: 25, at, running: true } });
+    desk.pushNow();
+  },
+  'corner-state': (underglow) => {
+    const { screen } = require('electron');
+    const { cornerLyrics: c, livewall: w } = underglow;
+    fs.writeFileSync(path.join(process.env.UNDERGLOW_DEV, 'corner.json'), JSON.stringify({ shown: c.shown, visible: c.win?.isVisible(), bounds: c.win?.getBounds(), corner: c.settings().corner,
+      when: c.settings().when, playerHidden: c.playerHidden(), cover: w.cover, displayCovered: w.covers(screen.getPrimaryDisplay()), shortcuts: [...underglow.shortcuts.held] }));
+  },
+  // The screen's care: as if untouched for hours; as if the pointer had been far for long; as it is.
+  'care-away': (underglow) => { underglow.care.idle = () => 7200; },
+  'care-back': (underglow) => { underglow.care.idle = () => 0; },
+  'care-dim': (underglow) => { for (const [, w] of underglow.care.shown()) underglow.care.windows.get(w.win).litUntil = 0; },
+  'care-state': (underglow) => {
+    const { care, desk, widgets } = underglow;
+    fs.writeFileSync(path.join(process.env.UNDERGLOW_DEV, 'care.json'), JSON.stringify({ away: care.away, lightOut: care.lightOut, light: underglow.style().isOn, offset: care.offset(),
+      windows: Object.fromEntries(care.shown().map(([part, w]) => [part, [care.windows.get(w.win)?.told, w.win.getBounds().x, w.win.getBounds().y]])) }));
+  },
+  'show-queue': (underglow) => underglow.playlist.show('queue'),
+  'show-continue': (underglow) => underglow.playlist.show(null),
+  // The queue told that its next song but one plays (the music itself untouched), and what its panel then shows.
+  'queue-pretend': (underglow) => { const q = underglow.spotifyQueue, song = { ...q.songs[2], playing: true, app: 'Spotify' }; q.playing = () => song; q.playingKey = ''; q.heard(); },
+  'next-corner': (underglow) => underglow.cornerLyrics.move(),
   'open-settings': (underglow) => underglow.openSettings(),
   'open-news-settings': (underglow) => underglow.openSettings('news'),
   'refresh-news': (underglow) => underglow.news.refresh(true),
@@ -203,7 +232,7 @@ function startDevHooks(underglow) {
   const windows = () => ({ desk: underglow.desk?.win, ...Object.fromEntries(underglow.widgets.map((w) => [w.part, w.win])),
     settings: underglow.settingsWin?.win, light: underglow.settingsWin?.pickers.light, lyrics: underglow.settingsWin?.pickers.lyrics,
     effects: underglow.effects?.win, videos: underglow.videos?.win, artist: underglow.artist?.win,
-    lyricsearch: underglow.lyricSearch?.win, chooser: underglow.chooser?.win, fileplayer: underglow.files?.win,
+    lyricsearch: underglow.lyricSearch?.win, chooser: underglow.chooser?.win, fileplayer: underglow.files?.win, cornerlyrics: underglow.cornerLyrics?.win, switcher: underglow.switcher?.win,
     curtain: [...(underglow.clearDesk?.curtains.values() || [])][0]?.win });
 
   setInterval(async () => {

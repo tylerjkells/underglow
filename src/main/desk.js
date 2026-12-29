@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const { BrowserWindow, Menu, clipboard, ipcMain, screen, shell } = require('electron');
 const catalog = require('./catalog');
 const { lyricsFor } = require('./lyrics');
-const { keepPresses } = require('./widget');
+const { keepPresses } = require('./presses');
 
 // The Albums design's measurements, in its points (desktop.js metricsFor, players/registry.js): change them together.
 const DESIGN_WIDTH = 900;
@@ -89,10 +89,15 @@ class Desk {
     const [fx, fy] = Array.isArray(place) ? place : [0.5, null];
     const cx = area.x + fx * area.width;
     const cy = fy == null ? area.y + area.height - height / 2 - 24 : area.y + fy * area.height;
-    const x = Math.round(Math.min(Math.max(cx - width / 2, area.x), area.x + area.width - width));
-    const y = Math.round(Math.min(Math.max(cy - height / 2, area.y), area.y + area.height - height));
-    return { x, y, width, height };
+    const room = this.underglow.care?.room() || { x: 0, y: 0 };
+    const x = Math.round(Math.min(Math.max(cx - width / 2, area.x + room.x), area.x + area.width - width - room.x));
+    const y = Math.round(Math.min(Math.max(cy - height / 2, area.y + room.y), area.y + area.height - height - room.y));
+    const drift = this.drift();
+    return { x: x + drift.x, y: y + drift.y, width, height };
   }
+
+  /** How far off its place it stands now (screencare.js). */
+  drift() { return this.underglow.care?.offset() || { x: 0, y: 0 }; }
 
   fitWindow() {
     if (!this.win || this.drag) return;
@@ -226,7 +231,8 @@ class Desk {
     this.drag = null;
     const b = this.win.getBounds();
     const area = screen.getDisplayMatching(b).workArea;
-    const place = [(b.x + b.width / 2 - area.x) / area.width, (b.y + b.height / 2 - area.y) / area.height];
+    const drift = this.drift();
+    const place = [(b.x - drift.x + b.width / 2 - area.x) / area.width, (b.y - drift.y + b.height / 2 - area.y) / area.height];
     this.underglow.settings.set({ desktop: { place: place.map((v) => Math.round(v * 10000) / 10000) } });
   }
 
@@ -283,6 +289,7 @@ class Desk {
     this.lastNow = text;
     this.send('now', now);
     for (const widget of this.underglow.widgets || []) widget.send('now', now);
+    this.underglow.cornerLyrics?.send('now', now);
   }
 
   // ---- the artist's albums -------------------------------------------------------------------------------------------
@@ -344,7 +351,7 @@ class Desk {
     ipcMain.on('desk-drag', (event, phase, moved) => { if (fromDesk(event)) this.dragging(phase, moved); });
     ipcMain.on('desk-keys', (event, on) => { if (fromDesk(event)) this.keys(on); });
     ipcMain.on('desk-control', (_event, action, value) => this.control(action, value));
-    ipcMain.handle('desk-volume', () => null);
+    ipcMain.handle('desk-volume', () => underglow.volume.read());
     ipcMain.on('desk-choose', (_event, choice) => {
       const next = typeof choice === 'string' && choice in CHOICES ? choice : null;
       underglow.settings.set({ listenChoice: next });
@@ -405,8 +412,11 @@ class Desk {
       case 'clear':
         this.underglow.clearDesk?.toggle();
         break;
+      case 'volume':
+        this.underglow.volume.set(value);
+        break;
       default:
-        break;   // read-modes, like, volume: not in Underglow
+        break;   // read-modes, like: not in Underglow
     }
   }
 

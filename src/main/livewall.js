@@ -11,12 +11,14 @@ const crypto = require('crypto');
 const { spawn } = require('child_process');
 const { app, ipcMain, powerMonitor, screen } = require('electron');
 const clips = require('./clips');
+const { hides } = require('./covering');
 const frost = require('./frost');
 
 const STOP_DELAY_MS = 1400;
 const HOST_STOP_MS = 3000;      // the wallpaper's process is ended this long after it was told to go
 const HOST_RESTART_MS = 3000;   // and started again this long after it ended by itself
 const HOST_QUICK_MS = 15000;    // ending this soon after starting counts as failing to start
+const COVER_SLACK = 9;          // Windows 11 rounds a window's corners by 8 points: they, and a thin seam, still count as hidden
 const HOST_TRIES = 5;           // failing to start this many times in a row, it is left off until Underglow restarts
 
 class LiveWall {
@@ -151,13 +153,9 @@ class LiveWall {
     };
   }
 
-  /** Whether the windows on the screen hide a whole display (one window over all of its work area). */
+  /** Whether the windows on the screen hide a whole display (all of its work area), one alone or several together. */
   covers(display) {
-    const area = display.workArea;
-    return this.cover.some(([x, y, w, h]) => {
-      const r = screen.screenToDipRect(null, { x, y, width: w, height: h });
-      return r.x <= area.x && r.y <= area.y && r.x + r.width >= area.x + area.width && r.y + r.height >= area.y + area.height;
-    });
+    return hides(this.cover, screen.dipToScreenRect(null, display.workArea), Math.ceil(COVER_SLACK * display.scaleFactor));
   }
 
   /** Something to show: the user's own video, or (clips on) a song, whose clip may still be on its way: the windows
@@ -183,7 +181,7 @@ class LiveWall {
     }
     clearTimeout(this.stopTimer);
     this.stopTimer = null;
-    if (!this.coverOn) { this.coverOn = true; this.underglow.nowPlaying.command(`cover on ${process.pid}`); }
+    this.watchCover();
     if (!this.startHost()) return;
     const displays = this.displays();
     this.tell({ type: 'show', displays: displays.map(shape), states: Object.fromEntries(displays.map((d) => [d.id, this.stateFor(d, displays)])) });
@@ -301,8 +299,7 @@ class LiveWall {
     this.stopTimer = null;
     if (this.wanted()) return;
     this.stopHost();
-    this.coverOn = false;
-    this.underglow.nowPlaying.command('cover off');
+    this.watchCover();
     frost.setStill(null);
     this.underglow.playlist?.publish();
   }
@@ -320,6 +317,15 @@ class LiveWall {
     });
     ipcMain.handle('wall-storage', () => ({ bytes: clips.storage() }));
     ipcMain.handle('wall-clear', () => ({ bytes: clips.clear(this.clip?.name) }));
+  }
+
+  /** The helper watches what hides the desk while the wallpaper or the corner's lyrics (cornerlyrics.js) need it. */
+  watchCover() {
+    const on = this.wanted() || Boolean(this.underglow.cornerLyrics?.needsCover());
+    if (on === this.coverOn) return;
+    this.coverOn = on;
+    if (!on) this.cover = [];
+    this.underglow.nowPlaying.command(on ? `cover on ${process.pid}` : 'cover off');
   }
 
   /** What hides the desk, from the helper: whole windows, to pause the video behind them. */

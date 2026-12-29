@@ -1,0 +1,43 @@
+/* The words in a corner, over any app: light or dark behind them, so they stand on a card of smoked glass, or (the card
+   off) in heavy white with a dark edge. --s is their size, --tint the song's color. */
+:root { --s: 1; --tint: 255, 255, 255; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; cursor: default; }
+body { display: flex; opacity: 0; transition: opacity 0.3s ease; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; }
+body.shown { opacity: 1; }
+body.shown.under { opacity: 0.07; transition-duration: 0.15s; }
+body.bottomRight { align-items: flex-end; justify-content: flex-end; text-align: right; }
+body.bottomLeft { align-items: flex-end; justify-content: flex-start; }
+body.topLeft { align-items: flex-start; justify-content: flex-start; }
+body.topRight { align-items: flex-start; justify-content: flex-end; text-align: right; }
+
+#card { max-width: 100%; padding: calc(13px * var(--s)) calc(18px * var(--s)); border-radius: calc(16px * var(--s)); color: #fff; }
+.backdrop #card { background: rgba(14, 14, 18, 0.8); border: 1px solid rgba(255, 255, 255, 0.1); }
+body:not(.backdrop) #card { text-shadow: 0 0 3px rgba(0, 0, 0, 0.95), 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 14px rgba(0, 0, 0, 0.6); }
+
+#line { font-size: calc(23px * var(--s)); font-weight: 600; line-height: 1.24; letter-spacing: -0.01em; text-wrap: balance;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+#line span { color: rgba(255, 255, 255, 0.5); transition: color 0.18s linear; }
+#line span.sung { color: rgb(var(--tint)); }
+#line .adlib { font-weight: 400; font-style: italic; }
+#line.quiet { font-weight: 400; opacity: 0.8; }
+#next { margin-top: calc(5px * var(--s)); font-size: calc(15px * var(--s)); line-height: 1.3; opacity: 0.66; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body:not(.backdrop) #next { opacity: 0.95; font-weight: 500; }
+#note { margin-top: calc(4px * var(--s)); font-size: calc(11px * var(--s)); opacity: 0.55; }
+#next:empty, #note:empty { display: none; }
+
+/* The song itself, on the corner's side of the words, so it stands still as they grow and shrink. */
+#card { display: flex; flex-direction: column; gap: calc(10px * var(--s)); }
+.topLeft #card, .topRight #card { flex-direction: column-reverse; }
+#song { display: flex; align-items: center; gap: calc(9px * var(--s)); min-width: 0; }
+.bottomRight #song, .topRight #song { flex-direction: row-reverse; }
+body:not(.song) #song { display: none; }
+#cover { width: calc(34px * var(--s)); height: calc(34px * var(--s)); border-radius: calc(6px * var(--s)); object-fit: cover; flex: none; }
+#cover:not([src]) { display: none; }
+#song .about { min-width: 0; }
+#title, #by { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.32; }
+#title { font-size: calc(13.5px * var(--s)); font-weight: 600; opacity: 0.92; }
+#by { font-size: calc(12px * var(--s)); opacity: 0.62; }
+body:not(.backdrop) #by { opacity: 0.92; font-weight: 500; }
+#by:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { body, #line span { transition: none; } }

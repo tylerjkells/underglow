@@ -3,6 +3,7 @@
 const { Menu, Tray, ipcMain, nativeImage, shell, app } = require('electron');
 const { ringIcon } = require('./icon');
 const { WIDGETS } = require('./settings');
+const { CORNERS } = require('./cornerlyrics');
 
 class UnderglowTray {
   /** `underglow`: the app's shared parts (settings, nowPlaying, looks, engine, style(), sendAudio(), openSettings()). */
@@ -96,8 +97,21 @@ class UnderglowTray {
       label, type: 'checkbox', checked: Boolean(s[section][key]), click: (item) => set({ [section]: { [key]: item.checked } }),
     });
 
+    const { shortcuts, switcher, cornerLyrics } = this.underglow;
+    const corner = (patch) => set({ cornerLyrics: patch });
+    const words = {
+      label: 'Lyrics over apps',
+      submenu: [
+        { label: 'Show', type: 'checkbox', checked: s.cornerLyrics.isOn, click: (item) => corner({ isOn: item.checked }), ...shortcuts?.menuKeys('cornerToggle') },
+        { label: 'Next corner', click: () => cornerLyrics.move(), ...shortcuts?.menuKeys('corner') },
+        { type: 'separator' },
+        ...CORNERS.map(([id, title]) => ({ label: title, type: 'radio', checked: s.cornerLyrics.corner === id, click: () => corner({ corner: id, isOn: true }) })),
+      ],
+    };
+
     return Menu.buildFromTemplate([
       { label: playingLine.length > 60 ? `${playingLine.slice(0, 57)}…` : playingLine, enabled: false },
+      { label: 'Switch playlist…', click: () => switcher.open(), ...shortcuts?.menuKeys('playlists') },
       { type: 'separator' },
       { label: 'Light', type: 'checkbox', checked: s.isOn, click: (item) => set({ isOn: item.checked }) },
       toggle('Desktop player', 'desktop', 'isOn'),
@@ -106,6 +120,7 @@ class UnderglowTray {
       toggle('Headlines', 'news', 'isOn'),
       { label: 'Widgets', submenu: WIDGETS.map(([part, title]) => toggle(title, part, 'isOn')) },
       toggle('Live wallpaper', 'wallpaper', 'isOn'),
+      words,
       { type: 'separator' },
       choice('Look', 'look', looks.LOOKS.map((look) => [look.id, look.title])),
       choice('Where', 'place', looks.PLACES.map((place) => [place.id, place.title])),

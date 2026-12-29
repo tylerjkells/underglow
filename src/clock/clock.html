@@ -146,8 +146,8 @@ document.addEventListener('visibilitychange', () => { if (pen) everyMinute(); })
 
 // The clock has nothing to press: anywhere on it drags it.
 let press = null;
-document.addEventListener('pointerdown', (e) => { if (e.button === 0) { press = { x: e.screenX, y: e.screenY, dragging: false }; document.body.setPointerCapture(e.pointerId); } });
-document.addEventListener('pointermove', (e) => { if (press && !press.dragging && Math.hypot(e.screenX - press.x, e.screenY - press.y) > 4) { press.dragging = true; api.send('clock-drag', 'start'); } });
+document.addEventListener('pointerdown', (e) => { if (e.button === 0) { press = { x: e.screenX, y: e.screenY, grab: { x: e.clientX, y: e.clientY }, dragging: false }; document.body.setPointerCapture(e.pointerId); } });
+document.addEventListener('pointermove', (e) => { if (press && !press.dragging && Math.hypot(e.screenX - press.x, e.screenY - press.y) > 4) { press.dragging = true; api.send('clock-drag', 'start', press.grab); } });
 const end = () => { if (press?.dragging) api.send('clock-drag', 'end'); press = null; };
 document.addEventListener('pointerup', end);
 document.addEventListener('pointercancel', end);

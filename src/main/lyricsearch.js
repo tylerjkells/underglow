@@ -66,7 +66,7 @@ class LyricSearch {
       if (!this.owns(event)) return;
       const track = this.track;
       this.close();
-      if (lyrics.choose(track, url)) this.underglow.desk.send('desk-lyrics-again');
+      if (lyrics.choose(track, url)) { this.underglow.desk.send('desk-lyrics-again'); this.underglow.cornerLyrics?.again(); }
     });
     ipcMain.on('lyrics-search-close', (event) => { if (this.owns(event)) this.close(); });
   }

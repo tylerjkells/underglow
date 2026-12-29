@@ -15,7 +15,7 @@ class UnderglowWidget extends DeskWidget {
     const fromSettings = (event) => event.sender === underglow.settingsWin?.win?.webContents;
     ipcMain.handle(`${part}-hello`, (event) => (this.owns(event) ? this.model() : null));
     ipcMain.on(`${part}-size`, (event, size) => { if (this.owns(event)) this.resize(size || {}); });
-    ipcMain.on(`${part}-drag`, (event, phase) => { if (this.owns(event)) this.dragging(phase); });
+    ipcMain.on(`${part}-drag`, (event, phase, grab) => { if (this.owns(event)) this.dragging(phase, grab); });
     ipcMain.on(`${part}-menu`, (event) => { if (this.owns(event)) this.menu(); });
     ipcMain.on(`${part}-do`, (event, action, value) => {
       if (!this.owns(event)) return;

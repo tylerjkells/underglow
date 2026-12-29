@@ -8,7 +8,7 @@ class Clock extends DeskWidget {
     super(underglow, { part: 'clock', page: 'clock/clock.html', size: { width: 400, height: 420 }, defaultPlace: [0.5, 0.26] });
     ipcMain.handle('clock-hello', (event) => ({ style: this.style(), now: underglow.desk.now() }));
     ipcMain.on('clock-size', (event, size) => { if (this.owns(event)) this.resize(size || {}); });
-    ipcMain.on('clock-drag', (event, phase) => { if (this.owns(event)) this.dragging(phase); });
+    ipcMain.on('clock-drag', (event, phase, grab) => { if (this.owns(event)) this.dragging(phase, grab); });
   }
 
   style() { return { ...this.settings(), fit: this.fit() }; }

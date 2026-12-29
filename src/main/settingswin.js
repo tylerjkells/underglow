@@ -14,6 +14,9 @@ const LEAVE_MS = 150;
 const LANGUAGES = [['en', 'English'], ['ko', '한국어'], ['ja', '日本語'], ['zh-Hans', '简体中文'], ['es', 'Español'],
   ['pt-BR', 'Português (Brasil)'], ['fr', 'Français'], ['de', 'Deutsch'], ['tr', 'Türkçe']];
 
+/** Whether Windows starts Underglow: its entry is there, whatever its arguments, and not switched off in Task Manager. */
+const startsWithWindows = () => app.getLoginItemSettings().executableWillLaunchAtLogin;
+
 class SettingsWindow {
   constructor(underglow) {
     this.underglow = underglow;
@@ -141,7 +144,7 @@ class SettingsWindow {
         label: d.label || `Display ${d.id}`,
         size: `${Math.round(d.size.width * d.scaleFactor)} × ${Math.round(d.size.height * d.scaleFactor)}`,
       })),
-      openAtLogin: app.getLoginItemSettings().openAtLogin,
+      openAtLogin: startsWithWindows(),
       licensed: false,
       extension: [],
     }));
@@ -165,7 +168,7 @@ class SettingsWindow {
     ipcMain.handle('login-item', (_event, on) => {
       app.setLoginItemSettings({ openAtLogin: false });
       app.setLoginItemSettings({ openAtLogin: Boolean(on), args: ['--login'] });
-      return app.getLoginItemSettings().openAtLogin;
+      return startsWithWindows();
     });
     ipcMain.on('set-language', (_event, code) => {
       if (!LANGUAGES.some(([c]) => c === code) || code === underglow.settings.get().general.language) return;

@@ -17,11 +17,15 @@ const APP_DEFAULTS = {
     hidesLyricsCard: false, place: null, lyricsFont: 'Georgia', lyricsLook: 'fisheye', lyricsFonts: {}, player: 'albums',
   },
   playlist: { isOn: true, side: 'left', tilt: 1, size: 0.4, rows: 8, locked: false, place: null, list: null },
-  general: { startLater: false, language: 'en' },
+  general: { startLater: false, language: 'en', shortcuts: true },
   energy: { saveOnBattery: true, stillInLowPower: true, restWhenAway: true, hideInFullScreen: false, optimize: false },
+  // Care for OLED screens (main/screencare.js): `away` in minutes, 0 for never.
+  screenCare: { isOn: true, dim: true, away: 10 },
   tray: { artworkIcon: true, shape: 'rounded', ring: true, ringThickness: 0.5, ringGlow: 0.6, ringPulse: true },
   wallpaper: { isOn: true, darkness: 0.5, videoIsOn: false, video: null },
   soundEffects: {},
+  // The song's words in a corner, over the apps (main/cornerlyrics.js): `when` 'covered' (apps hide the player) or 'always'.
+  cornerLyrics: { isOn: true, corner: 'bottomRight', when: 'covered', size: 0.5, backdrop: true, useArtworkColor: true, showSong: true },
   clock: {
     isOn: true, size: 0.5, stretch: 0.55, weight: 0.3, tint: 0.45, useArtworkColor: true, showDate: true, locked: false,
     place: null,
@@ -52,7 +56,7 @@ const APP_DEFAULTS = {
 const WIDGETS_NEED_WIDTH = 4000;
 /** Underglow's own widgets, in the order the settings and the tray list them. */
 const WIDGETS = [['weather', 'Weather'], ['calendar', 'Calendar'], ['scores', 'Scores'], ['listening', 'Your listening'], ['visualizer', 'Visualizer'], ['system', 'System'], ['focus', 'Focus timer']];
-const NESTED = ['primary', 'secondary', 'desktop', 'playlist', 'general', 'energy', 'tray', 'wallpaper', 'soundEffects', 'clock', 'news', ...WIDGETS.map(([part]) => part)];
+const NESTED = ['primary', 'secondary', 'desktop', 'playlist', 'general', 'energy', 'screenCare', 'tray', 'wallpaper', 'soundEffects', 'cornerLyrics', 'clock', 'news', ...WIDGETS.map(([part]) => part)];
 // iBaila's own bookkeeping, and its paid packs' and license's: never taken from its settings.
 const NOT_TAKEN = new Set(['lyricalNews', 'stylishNews', 'welcomed', 'revision', 'lyricsSyncAsked']);
 

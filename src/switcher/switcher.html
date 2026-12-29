@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Switch playlist</title>
+<link rel="stylesheet" href="switcher.css">
+</head>
+<body>
+<label id="field"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4 14 14"/></svg>
+  <input id="find" type="text" placeholder="Switch playlist" aria-label="Find a playlist" spellcheck="false" autocomplete="off">
+  <button id="again" title="Read my playlists again" aria-label="Read my playlists again"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v2.6h-2.6"/></svg></button></label>
+<main id="list" role="listbox" aria-label="Playlists"></main>
+<footer><span id="status" role="status"></span><span class="keys"><kbd>↑</kbd><kbd>↓</kbd> choose <kbd>Enter</kbd> play <kbd>Esc</kbd> close</span></footer>
+<script type="module" src="switcher.js"></script>
+</body>
+</html>

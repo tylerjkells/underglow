@@ -294,14 +294,14 @@ document.documentElement.addEventListener('mouseleave', () => {
 let press = null;
 document.addEventListener('pointerdown', (event) => {
   if (event.button !== 0) return;
-  press = { x: event.screenX, y: event.screenY, dragging: false, target: event.target };
+  press = { x: event.screenX, y: event.screenY, grab: { x: event.clientX, y: event.clientY }, dragging: false, target: event.target };
   document.body.setPointerCapture(event.pointerId);
 });
 document.addEventListener('pointermove', (event) => {
   if (!press || press.dragging || Math.hypot(event.screenX - press.x, event.screenY - press.y) <= 4) return;
   press.dragging = true;
   unglide();
-  api.send('news-drag', 'start');
+  api.send('news-drag', 'start', press.grab);
 });
 document.addEventListener('pointerup', () => {
   const done = press;

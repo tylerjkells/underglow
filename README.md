@@ -11,7 +11,12 @@ what was left out.
 - **Lyric styles**: the free ones plus Underglow's own **Split-Flap** (a departures board), **Orbit** (words riding a
   ring) and **Dot Matrix** (a sign of little lamps).
 - **Playlist panel**: "Continue Playing", a mix of the playing artist and the artists featured on the song. It can
-  also show a folder of your own songs.
+  also show the **Queue** (what Spotify plays next) or a folder of your own songs.
+- **Lyrics over apps**: the line being sung, word by word, in a corner over your apps, with the next line under it.
+  The song, artist and album stand with it. Clicks go through it and it fades from under the pointer. **Ctrl+Alt+L** moves it to the next corner.
+- **Screen care (OLED)**: everything drifts slowly about its place, what stands still dims until the mouse is near, and
+  it all fades out while you're away.
+- **Playlist switcher**: **Ctrl+Alt+P** opens your Spotify playlists over any app. Type to find one, Enter plays it.
 - **Desktop clock**: tinted by the album art.
 - **Headlines**: the time, the date and a wheel of headlines, a page at a time, from the sources you pick (42 to
   choose from, or any site's feed). Your topics are mixed in from across the web and marked, and headlines with
@@ -68,6 +73,21 @@ everything twice.
 
 - **Play something from Underglow**: search on the player, an album shelf, an artist page or the playlist. The pick plays
   in Spotify, or in the Apple Music app if that's where you listen. The player's source button sets which.
+- **Switch playlist**: Ctrl+Alt+P, the tray's **Switch playlist…**, or the playlist panel's header. Underglow reads the
+  list from Spotify's own window, briefly and out of sight, when the switcher opens and the list is over 10 minutes old;
+  the round arrow reads it again now. It needs the Spotify app in English.
+- **Queue**: click the playlist panel's header and pick **Queue** (or Settings → Playlist → Shows). Clicking a song jumps
+  to it. Windows doesn't tell what comes next, so Underglow reads it from Spotify's own window: when the panel opens it,
+  when a song plays that wasn't next, and every few minutes as songs change; the round arrow reads it now. The covers
+  come from Spotify's public album pages. It needs the Spotify app in English.
+- **Screen care**: Settings → General → Protect the screen (OLED). Windows drift a pixel every 15 seconds within 14 px
+  across and 10 px down. After a minute without the mouse near, still widgets dim to 65%. After 10 minutes (or 5, 20,
+  never) without a key or the mouse they fade out; the player and playlist stay, dimmed, while music plays. The edge
+  light goes out five minutes after the music stops. It only cares for Underglow's own windows, not other apps'.
+- **Volume**: the slider on the player's bar sets the volume of the app that plays, as in Windows' Volume Mixer.
+- **Lyrics over apps**: they show when apps cover the desktop player, or always, as set under Settings → Lyrics (with
+  the corner, size and backdrop). Ctrl+Alt+Shift+L turns them on or off. They follow the player's Lyrics Timing. All
+  three shortcuts can be turned off in Settings → General.
 - **Your own songs**: open the lists (the playlist's header), choose **Add Folder…**, or drop a folder on the
   playlist. Underglow plays them itself, and the media keys and Windows' media flyout control them. Underglow reads only the
   folders you add, and only their audio files (mp3, m4a, aac, flac, wav, ogg, opus, webm).
@@ -89,6 +109,7 @@ Other files in `%APPDATA%\Underglow`:
 |---|---|
 | `folders.json` | The music folders you added (just their paths) |
 | `lyrics-picks.json` | Lyrics you picked by hand |
+| `spotify-lists.json` | The names of your Spotify playlists, albums and artists, so the switcher opens at once |
 | `news.json` | The headlines last read, so they show at once on the next start, and while offline |
 | `listening.json` | Your listening, day by day, for 90 days (Settings → Widgets → Your Listening → Clear History) |
 | `Stickers\` | Your stickers |
@@ -109,12 +130,20 @@ The live wallpaper keeps its browser cache in `%APPDATA%\Underglow Wallpaper` (s
 - The other widgets are pages in `src/widgets/` that share `kit.js` and `kit.css`. In `src/main/`, `underglowwidget.js`
   is what they have in common (their window, menu and settings), and each has its own file for its data. A widget
   does its work only while it is on: the System widget's helper (`src/helpers/underglow-stats.ps1`) runs only then.
+- Screen care is `src/main/screencare.js` (its path: `driftpath.js`); the volume is `src/main/volume.js` and
+  `src/helpers/volume.ps1`.
+- The lyrics over apps are `src/cornerlyrics/` and `src/main/cornerlyrics.js`; the playlist switcher is `src/switcher/`,
+  `src/main/switcher.js` and `src/main/spotifylists.js`, which reads Spotify through `src/helpers/spotify-library.ps1`.
 - `src/helpers/*.ps1` are iBaila's PowerShell helpers. Underglow starts them, and they talk one JSON line at a time.
 - The live wallpaper runs in a second Underglow process (`src/main/wallhost.js`), as iBaila's does. It has its own
   graphics process, so the player's hover effects and animations can't make the video stutter. Underglow starts it
   with `--underglow-wallpaper` and talks to it over a private pipe, one JSON line at a time. The process must first
   send back a random secret Underglow gave it, and nothing else may connect. If it ends, Underglow starts it again, and
   after 5 quick failures in a row Underglow leaves it off until Underglow is restarted.
+
+## Tests
+
+`npm test` runs the checks in `test/`.
 
 ## Testing hook
 

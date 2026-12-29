@@ -2,44 +2,15 @@
 // never taking the focus, kept just above the desktop under every app. Each keeps its middle in its settings
 // (`<part>.place`, fractions of the display's work area) and is moved by dragging it.
 const { BrowserWindow, Menu, screen } = require('electron');
+const { keepPresses } = require('./presses');
 
 const DRAG_MS = 8;
-const DRAG_IDLE_TICKS = 250;   // a drag that hears nothing for ~2 s ends by itself
-const PRESS_WAIT_MS = 250;
+const DRAG_IDLE_TICKS = 2500;   // a drag that hears nothing for ~20 s or more ends by itself; a rest on the way doesn't end it
 
 /** Fit for the screen: the pages' designs are made for a 1440×900 work area or larger. */
 function fitAt(display) {
   const area = display.workArea;
   return Math.min(Math.max(Math.min(area.width / 1440, area.height / 900), 0.55), 1);
-}
-
-/** A window that never takes the focus gets a mouse button's release without its press: the press is made up, so the
- *  page's clicks and drags start on the first try. */
-function keepPresses(contents, isMoving) {
-  let down = false;
-  let heldSince = 0;
-  contents.on('input-event', (_event, input) => {
-    if (input.type === 'mouseDown') { down = true; heldSince = 0; return; }
-    if (input.type === 'mouseUp') {
-      if (!down) {
-        const at = { x: input.x ?? 0, y: input.y ?? 0, button: 'left', clickCount: 1 };
-        contents.sendInputEvent({ type: 'mouseDown', ...at });
-        contents.sendInputEvent({ type: 'mouseUp', ...at });
-      }
-      down = false;
-      heldSince = 0;
-      return;
-    }
-    if (input.type === 'mouseMove') {
-      const held = (input.modifiers || []).includes('leftbuttondown');
-      if (!held || down || isMoving()) { heldSince = 0; return; }
-      if (!heldSince) { heldSince = Date.now(); return; }
-      if (Date.now() - heldSince > PRESS_WAIT_MS) {
-        down = true;
-        contents.sendInputEvent({ type: 'mouseDown', x: input.x ?? 0, y: input.y ?? 0, button: 'left', clickCount: 1 });
-      }
-    }
-  });
 }
 
 class DeskWidget {
@@ -55,7 +26,6 @@ class DeskWidget {
     this.defaultPlace = defaultPlace;
     this.win = null;
     this.drag = null;
-    this.movedAt = 0;
   }
 
   settings() { return this.underglow.settings.get()[this.part] || {}; }
@@ -80,6 +50,9 @@ class DeskWidget {
   /** What the page is told when the settings change: each widget its own. */
   restyle() {}
 
+  /** How far off its place it stands now (screencare.js). */
+  drift() { return this.underglow.care?.offset() || { x: 0, y: 0 }; }
+
   /** The window's bounds for a size: its middle at its place, inside the work area. */
   boundsFor({ width, height }, display = this.display()) {
     const area = display[this.rect];
@@ -87,9 +60,11 @@ class DeskWidget {
     const x = Math.round(area.x + area.width * fx - width / 2);
     const y = Math.round(area.y + area.height * fy - height / 2);
     const o = this.overhang;
+    const drift = this.drift();
+    const room = this.underglow.care?.room() || { x: 0, y: 0 };   // at the screen's edge, room to drift without being cut off
     return {
-      x: Math.min(Math.max(x, area.x - o), area.x + area.width - width + o),
-      y: Math.min(Math.max(y, area.y - o), area.y + area.height - height + o),
+      x: Math.min(Math.max(x, area.x - o + room.x), area.x + area.width - width + o - room.x) + drift.x,
+      y: Math.min(Math.max(y, area.y - o + room.y), area.y + area.height - height + o - room.y) + drift.y,
       width: Math.round(width),
       height: Math.round(height),
     };
@@ -133,7 +108,7 @@ class DeskWidget {
       title: 'Underglow',
       webPreferences: { preload: this.underglow.preload, sandbox: true, contextIsolation: true, backgroundThrottling: false },
     });
-    keepPresses(win.webContents, () => Boolean(this.drag) || Date.now() - this.movedAt < 1500);
+    keepPresses(win.webContents, () => Boolean(this.drag));
     win.once('ready-to-show', () => { win.showInactive(); this.underglow.keepDown?.(); });
     win.on('closed', () => { if (this.win === win) { this.win = null; this.underglow.keepDown?.(); } });
     win.webContents.on('console-message', (event) => {
@@ -168,13 +143,15 @@ class DeskWidget {
     return buffer.length >= 8 ? buffer.readBigUInt64LE(0).toString() : String(buffer.readUInt32LE(0));
   }
 
-  /** Dragging: the window follows the pointer from where it was taken; its middle is kept when let go. */
-  dragging(phase) {
+  /** Dragging: the window follows the pointer, held where it was pressed (`grab`: that point in the window, so a quick
+   *  pull loses nothing); its middle is kept when let go. */
+  dragging(phase, grab) {
     if (phase === 'start') {
       if (!this.win || this.settings().locked || this.drag) return;
       const cursor = screen.getCursorScreenPoint();
       const b = this.win.getBounds();
-      this.drag = { dx: cursor.x - b.x, dy: cursor.y - b.y, last: cursor, idle: 0 };
+      const inside = grab && grab.x >= 0 && grab.y >= 0 && grab.x <= b.width && grab.y <= b.height;
+      this.drag = { dx: inside ? Math.round(grab.x) : cursor.x - b.x, dy: inside ? Math.round(grab.y) : cursor.y - b.y, last: {}, idle: 0 };
       this.drag.timer = setInterval(() => {
         if (!this.win) { this.stopDrag(); return; }
         const c = screen.getCursorScreenPoint();
@@ -194,13 +171,13 @@ class DeskWidget {
     const b = this.win.getBounds();
     const area = screen.getDisplayMatching(b)[this.rect];
     const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
-    const place = [clamp01((b.x + b.width / 2 - area.x) / area.width), clamp01((b.y + b.height / 2 - area.y) / area.height)];
+    const drift = this.drift();
+    const place = [clamp01((b.x - drift.x + b.width / 2 - area.x) / area.width), clamp01((b.y - drift.y + b.height / 2 - area.y) / area.height)];
     this.underglow.settings.set({ [this.part]: { place: place.map((v) => Math.round(v * 10000) / 10000) } });
   }
 
   stopDrag() {
     if (this.drag) clearInterval(this.drag.timer);
-    if (this.drag) this.movedAt = Date.now();
     this.drag = null;
   }
 
@@ -214,4 +191,4 @@ class DeskWidget {
   }
 }
 
-module.exports = { DeskWidget, fitAt, keepPresses };
+module.exports = { DeskWidget, fitAt };

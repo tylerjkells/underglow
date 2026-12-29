@@ -117,8 +117,8 @@ export class Bar {
     this.slider.addEventListener('input', () => {
       this.volumeTouched = true;
       this.paintVolume(Number(this.slider.value));
-      clearTimeout(this.pendingVolume);
-      this.pendingVolume = setTimeout(() => this.actions.control('volume', Number(this.slider.value)), 80);
+      // Told as it's dragged, not only once it rests.
+      this.pendingVolume ??= setTimeout(() => { this.pendingVolume = null; this.actions.control('volume', Number(this.slider.value)); }, 50);
     });
     const strip = host.querySelector('.strip');
     strip.addEventListener('pointerenter', () => { this.hovered = true; this.paintTime(); this.tellTime(); this.timeLeft.classList.add('shown'); this.progress.classList.add('thick'); });

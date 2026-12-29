@@ -37,6 +37,13 @@ const { LyricSearch } = require('./lyricsearch');
 const { ArtistPage } = require('./artist');
 const { Chooser } = require('./chooser');
 const { Folders } = require('./folders');
+const { CornerLyrics } = require('./cornerlyrics');
+const { SpotifyLists } = require('./spotifylists');
+const { SpotifyQueue } = require('./spotifyqueue');
+const { ScreenCare } = require('./screencare');
+const { Volume } = require('./volume');
+const { Switcher } = require('./switcher');
+const { Shortcuts } = require('./shortcuts');
 const { FilePlayer } = require('./fileplayer');
 const clips = require('./clips');
 const files = require('./files');
@@ -73,6 +80,9 @@ const underglow = {
   desktopFront: true,
   fullscreen: [],
   style: () => lightStyle(),
+  relight: () => underglow.lights?.send('style', lightStyle()),
+  care: null,
+  volume: null,
   sendAudio: (channel, value) => sendAudio(channel, value),
   openSettings: null,
   desk: null,
@@ -103,7 +113,7 @@ if (!app.requestSingleInstanceLock()) {
 app.on('window-all-closed', () => {});
 app.on('before-quit', (event) => {
   if (underglow.effects?.holdQuit(event)) return;   // the music app turned back up first: the quit comes again then
-  underglow.player?.stop(); underglow.livewall?.destroy(); for (const widget of underglow.widgets) widget.close(); underglow.desk?.close(); underglow.nowPlaying?.stop(); underglow.lights?.destroy(); });
+  underglow.player?.stop(); underglow.volume?.stop(); underglow.livewall?.destroy(); for (const widget of underglow.widgets) widget.close(); underglow.cornerLyrics?.close(); underglow.desk?.close(); underglow.nowPlaying?.stop(); underglow.lights?.destroy(); });
 
 async function start() {
   app.setAppUserModelId('com.underglow.light');
@@ -145,12 +155,20 @@ async function start() {
   underglow.files = new FilePlayer(underglow);
   const playlist = underglow.playlist = new Playlist(underglow);
   underglow.player = new Player(underglow);
+  const spotifyLists = underglow.spotifyLists = new SpotifyLists(underglow);
+  spotifyLists.on('change', () => playlist.pushLists());
+  const spotifyQueue = underglow.spotifyQueue = new SpotifyQueue(underglow);
+  spotifyQueue.on('change', () => { playlist.publish(); playlist.pushLists(); });
+  underglow.switcher = new Switcher(underglow);
+  const cornerLyrics = underglow.cornerLyrics = new CornerLyrics(underglow);
+  const shortcuts = underglow.shortcuts = new Shortcuts(underglow);
   // Top one first, under the player; Underglow's own widgets after (main/underglowwidget.js).
   const own = { weather: Weather, system: SystemMonitor, calendar: CalendarWidget, listening: Listening, visualizer: Visualizer, scores: Scores, focus: Focus };
   underglow.ownWidgets = WIDGETS.map(([part]) => new own[part](underglow));
   underglow.widgets = [playlist, clock, news, ...underglow.ownWidgets];
   underglow.videos = new Videos(underglow);
   const effects = underglow.effects = new Effects(underglow);
+  underglow.volume = new Volume(underglow);
   underglow.clearDesk = new ClearDesk(underglow);
   underglow.lyricSearch = new LyricSearch(underglow);
   underglow.artist = new ArtistPage(underglow);
@@ -174,11 +192,13 @@ async function start() {
     lights.send('style', lightStyle());
     lights.stepAside(underglow.fullscreen, settings.get().energy.hideInFullScreen);
     watchDesktop();
+    shortcuts.sync();
     tray.refresh();
     tray.draw();
     desk.sync();
     for (const widget of underglow.widgets) widget.sync();
     livewall.sync();
+    cornerLyrics.sync();
     settingsWin.style();
   });
   nowPlaying.on('playing', (on) => {
@@ -190,8 +210,8 @@ async function start() {
     console.log(`[now playing] ${on ? 'playing' : 'stopped'}`);
   });
   nowPlaying.on('artwork', (dataUrl) => { lights.send('artwork', dataUrl); tray.draw(); desk.pushNow(); playlist.publish(); settingsWin.artwork(dataUrl); });
-  nowPlaying.on('heard', (song) => { desk.heard(song); playlist.heard(song); livewall.heard(song); coverWhenMissing(); effects.apply(); underglow.aimLoopback?.(); });
-  nowPlaying.on('cover', (rects) => livewall.covered(rects));
+  nowPlaying.on('heard', (song) => { desk.heard(song); playlist.heard(song); spotifyQueue.heard(); livewall.heard(song); cornerLyrics.update(); coverWhenMissing(); effects.apply(); underglow.aimLoopback?.(); });
+  nowPlaying.on('cover', (rects) => { livewall.covered(rects); cornerLyrics.update(); spotifyQueue.look(); });
   nowPlaying.on('song', () => {
     lights.send('ticker', tickerText());
     tray.refresh();
@@ -200,15 +220,20 @@ async function start() {
   nowPlaying.on('fullscreen', (rects) => {
     underglow.fullscreen = rects;
     lights.stepAside(rects, settings.get().energy.hideInFullScreen);
+    cornerLyrics.update();
   });
   nowPlaying.on('energySaver', () => lights.send('style', lightStyle()));
   nowPlaying.on('desktopFront', (front) => { underglow.desktopFront = front; lights.send('style', lightStyle()); });
-  nowPlaying.on('started', () => { keptDown = null; watchingDesktop = null; followed = null; followChoice(); watchDesktop(); keepDown(); livewall.coverOn = false; livewall.push(); });
+  nowPlaying.on('started', () => { keptDown = null; watchingDesktop = null; followed = null; followChoice(); watchDesktop(); keepDown(); livewall.coverOn = false; livewall.watchCover(); livewall.push(); });
   nowPlaying.start();
   followChoice();
   desk.sync();
   for (const widget of underglow.widgets) widget.sync();
+  cornerLyrics.sync();
+  shortcuts.sync();
+  tray.refresh();
   setInterval(() => keepDown(), 2000);
+  underglow.care = new ScreenCare(underglow);
   watchDesktop();
   watchAway();
 
@@ -229,6 +254,7 @@ function lightStyle() {
   if (s.energy.saveOnBattery && powerMonitor.isOnBatteryPower()) style.budget = 'low';
   if (s.energy.stillInLowPower && underglow.nowPlaying?.energySaver) style.motion = 'still';
   if (s.energy.restWhenAway && underglow.away) style.isOn = false;
+  if (underglow.care?.lightOut) style.isOn = false;
   if (s.onlyOnDesktop && !underglow.desktopFront) style.isOn = false;
   return style;
 }
@@ -305,6 +331,7 @@ function watchAway() {
     if (away === underglow.away) return;
     underglow.away = away;
     underglow.lights.send('style', lightStyle());
+    underglow.cornerLyrics.update();
   };
   powerMonitor.on('lock-screen', () => setAway(true));
   powerMonitor.on('unlock-screen', () => setAway(false));

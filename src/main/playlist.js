@@ -1,6 +1,7 @@
 // The playlist panel: a tilted glass list on the desktop (panel/panel.html, iBaila's page). Underglow's list is "Continue
 // Playing": the playing artist's most listened-to songs, two to one with the songs of the artists on the song with
-// them (as iBaila mixes them), from Apple's catalog; clicking one plays it in the music app. Or a folder of the
+// them (as iBaila mixes them), from Apple's catalog; clicking one plays it in the music app. Or the queue: what Spotify
+// plays next (spotifyqueue.js), a click going on from there. Or a folder of the
 // user's own songs (dropped on the panel, or added from the lists), played by Underglow itself (fileplayer.js). The header
 // opens the lists on the desktop player.
 const { BrowserWindow, clipboard, dialog, ipcMain, Menu, screen, shell } = require('electron');
@@ -13,7 +14,9 @@ const MAIN_SONGS = 18;
 const OTHER_SONGS = 6;
 const PUBLISH_MS = 30;
 const CONTINUE = 'continue';
+const QUEUE = 'queue';
 const ADD_FOLDER = 'add-folder';
+const SPOTIFY = 'spotify:';
 const FOLDER = 'folder:';
 
 /** The artists on a song besides the first: "A, B & C", "A feat. B", "Song (feat. B)". */
@@ -48,6 +51,9 @@ class Playlist extends DeskWidget {
     const id = this.settings().list;
     return id && this.underglow.folders.get(id) ? id : null;
   }
+
+  /** Whether it shows what Spotify plays next (spotifyqueue.js). */
+  showsQueue() { return this.settings().list === QUEUE; }
 
   show(id) {
     this.underglow.settings.set({ playlist: { list: id || null } });
@@ -111,14 +117,25 @@ class Playlist extends DeskWidget {
     super.sync();
   }
 
-  restyle() { this.placeAt(this.measure()); this.publish(); }
+  restyle() {
+    this.placeAt(this.measure());
+    // Turned to another list, here or in the settings.
+    const list = this.settings().list;
+    if (list !== this.shownList) {
+      this.shownList = list;
+      if (this.showsQueue()) this.underglow.spotifyQueue.open();
+      else if (!this.showing() && this.underglow.nowPlaying?.song) this.heard(this.underglow.nowPlaying.song);
+      this.pushLists();
+    }
+    this.publish();
+  }
 
   // ---- the list ----------------------------------------------------------------------------------------------------
   /** The song playing changed: a list made for it, unless it's already in the one shown. */
   heard(song) {
     if (!song?.title) { this.publish(); return; }
     // The user's own songs aren't looked for in Apple's catalog.
-    if (song.app !== 'Underglow' && this.indexOfPlaying() == null && !this.building) this.build(song);
+    if (!this.showsQueue() && song.app !== 'Underglow' && this.indexOfPlaying() == null && !this.building) this.build(song);
     this.publish();
   }
 
@@ -178,6 +195,7 @@ class Playlist extends DeskWidget {
   model() {
     const folder = this.showing();
     if (folder) return this.folderModel(folder);
+    if (this.showsQueue()) return this.queueModel();
     const { nowPlaying, player } = this.underglow;
     const playingSong = nowPlaying.song;
     let playing = this.indexOfPlaying();
@@ -222,6 +240,29 @@ class Playlist extends DeskWidget {
     };
   }
 
+  /** What Spotify plays next, under the song playing. */
+  queueModel() {
+    const { nowPlaying, player, spotifyQueue: queue } = this.underglow;
+    const song = queue.playing();
+    const songs = song ? queue.songs : [];
+    const picked = player.starting && !player.starting.failed ? songs.findIndex((s) => s.title === player.starting.title && s.artist === player.starting.artist) : -1;
+    const next = songs.length - 1;
+    return {
+      ...this.base(),
+      title: 'Queue',
+      subtitle: !song ? 'Play something in Spotify' : queue.error ? queue.error : next > 0 ? 'Next up in Spotify' : queue.reading || queue.wanted ? 'Reading your queue…' : 'Nothing up next',
+      songs: songs.map((s, i) => (i === 0 ? { ...s, cover: nowPlaying.state.artwork || s.cover } : s)),
+      playing: songs.length ? Math.max(picked, 0) : null,
+      starting: picked > 0,
+      inPlace: false,
+      movesOn: true,
+      canPlay: Boolean(song),
+      listPlaying: Boolean(song?.playing),
+      canRefresh: Boolean(song),
+      isRefreshing: queue.reading,
+    };
+  }
+
   folderModel(id) {
     const folder = this.underglow.folders.get(id);
     const songs = (this.folderFor === id && this.folderSongs) || [];
@@ -258,6 +299,10 @@ class Playlist extends DeskWidget {
       else this.underglow.files.playFolder(folder, index);
       return;
     }
+    if (this.showsQueue()) {
+      if (index === 0) this.underglow.nowPlaying.command('toggle'); else this.underglow.spotifyQueue.play(index);
+      return;
+    }
     const song = this.songs[index];
     if (!song) return;
     if (index === this.indexOfPlaying()) { this.underglow.nowPlaying.command('toggle'); return; }
@@ -270,8 +315,12 @@ class Playlist extends DeskWidget {
     return {
       sections: [{
         title: 'Your Lists',
-        entries: [{ id: CONTINUE, title: 'Continue Playing', line: this.subtitle, art: this.songs[0]?.cover?.startsWith('https:') ? this.songs[0].cover : undefined, symbol: 'infinity' }],
-      }, {
+        entries: [{ id: CONTINUE, title: 'Continue Playing', line: this.showsQueue() ? 'Songs like the one playing' : this.subtitle, art: this.songs[0]?.cover?.startsWith('https:') ? this.songs[0].cover : undefined, symbol: 'infinity' },
+          { id: QUEUE, title: 'Queue', line: 'What Spotify plays next', symbol: 'listNumber' }],
+      }, ...(this.underglow.spotifyLists.list.length ? [{
+        title: 'Spotify',
+        entries: this.underglow.spotifyLists.list.map((e, i) => ({ id: SPOTIFY + i, title: e.name, line: [e.kind, e.by].filter(Boolean).join(' · '), symbol: e.name === 'Liked Songs' ? 'heart' : 'list' })),
+      }] : []), {
         title: 'Your Music',
         entries: [
           ...this.underglow.folders.all().map((f) => ({ id: FOLDER + f.id, title: f.name, line: f.path, symbol: 'folder' })),
@@ -279,13 +328,18 @@ class Playlist extends DeskWidget {
         ],
         note: 'Or drop a folder of songs on the playlist. Right-click a folder to remove it.',
       }],
-      chosen: folder ? FOLDER + folder : CONTINUE,
+      chosen: folder ? FOLDER + folder : this.showsQueue() ? QUEUE : CONTINUE,
     };
   }
 
   pick(id) {
     if (id === CONTINUE) this.show(null);
+    else if (id === QUEUE) this.show(QUEUE);
     else if (id === ADD_FOLDER) this.addFolder();
+    else if (typeof id === 'string' && id.startsWith(SPOTIFY)) {
+      const entry = this.underglow.spotifyLists.list[Number(id.slice(SPOTIFY.length))];
+      if (entry) { if (this.showing()) this.show(null); this.toggleLists(); this.underglow.player.playList(entry); return; }
+    }
     else if (typeof id === 'string' && id.startsWith(FOLDER) && this.underglow.folders.get(id.slice(FOLDER.length))) this.show(id.slice(FOLDER.length));
     this.pushLists();
   }
@@ -294,6 +348,7 @@ class Playlist extends DeskWidget {
 
   toggleLists() {
     this.listsOpen = !this.listsOpen;
+    if (this.listsOpen) this.underglow.spotifyLists.refresh();
     this.underglow.desk?.send('lists', this.listsOpen ? this.lists() : null);
   }
 
@@ -304,12 +359,13 @@ class Playlist extends DeskWidget {
     ipcMain.on('panel-play-list', (event) => {
       if (!this.owns(event)) return;
       const folder = this.showing();
-      const playing = folder ? this.folderPlaying(folder) : this.indexOfPlaying();
+      const playing = folder ? this.folderPlaying(folder) : this.showsQueue() ? 0 : this.indexOfPlaying();
       if (playing != null) underglow.nowPlaying.command('toggle'); else this.play(0);
     });
     ipcMain.on('panel-refresh', (event) => {
       if (!this.owns(event)) return;
       if (this.showing()) this.loadFolder(true);
+      else if (this.showsQueue()) underglow.spotifyQueue.read(true);
       else if (underglow.nowPlaying.song?.title) this.build(underglow.nowPlaying.song, true);
     });
     ipcMain.on('panel-header', (event) => {
@@ -318,9 +374,11 @@ class Playlist extends DeskWidget {
       if (desktop.isOn && !desktop.mini && underglow.desk?.win) { this.toggleLists(); return; }
       const folder = this.showing();
       this.popup([
-        { label: 'Continue Playing', type: 'radio', checked: !folder, click: () => this.show(null) },
+        { label: 'Continue Playing', type: 'radio', checked: !folder && !this.showsQueue(), click: () => this.show(null) },
+        { label: 'Queue', type: 'radio', checked: this.showsQueue(), click: () => this.show(QUEUE) },
         ...underglow.folders.all().map((f) => ({ label: f.name, type: 'radio', checked: folder === f.id, click: () => this.show(f.id) })),
         { type: 'separator' },
+        { label: 'Switch Playlist…', click: () => underglow.switcher.open() },
         { label: 'Add Folder…', click: () => this.addFolder() },
         ...(folder ? [{ label: `Remove “${underglow.folders.get(folder).name}”`, click: () => this.removeFolder(folder) }] : []),
         { type: 'separator' },
@@ -329,7 +387,7 @@ class Playlist extends DeskWidget {
     });
     ipcMain.on('panel-song-menu', (event, index) => {
       const folder = this.showing();
-      const song = folder ? this.folderSongs?.[Number(index)] : this.songs[Number(index)];
+      const song = folder ? this.folderSongs?.[Number(index)] : (this.showsQueue() ? underglow.spotifyQueue.songs : this.songs)[Number(index)];
       if (!this.owns(event) || !song) return;
       const name = song.artist ? `${song.title} · ${song.artist}` : song.title;
       this.popup([
@@ -338,7 +396,7 @@ class Playlist extends DeskWidget {
         ...(folder ? [{ label: 'Show in Folder', click: () => shell.showItemInFolder(song.path) }] : []),
       ]);
     });
-    ipcMain.on('panel-drag', (event, phase) => { if (this.owns(event)) this.dragging(phase); });
+    ipcMain.on('panel-drag', (event, phase, grab) => { if (this.owns(event)) this.dragging(phase, grab); });
     ipcMain.on('panel-drop', (event, paths) => {
       if (!this.owns(event) || !Array.isArray(paths)) return;
       const ids = underglow.folders.add(paths.filter((p) => typeof p === 'string'));
