@@ -1,5 +1,5 @@
 // The scores widget (widgets/scores.html): the teams the user follows, each with its record and its game, live,
-// just finished or next. From ESPN's public scoreboard data (no account, no key; ESPN's own, used for personal use).
+// just finished or next. From ESPN's public scoreboard data (no account, no key; ESPN's own, and not promised to stay).
 // While a followed team plays, its league's scoreboard is read every 30 seconds; otherwise every 10 minutes. The
 // logos come from ESPN too, read here and handed to the page as pictures, so the page loads nothing itself.
 const { UnderglowWidget } = require('./underglowwidget');

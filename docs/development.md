@@ -56,7 +56,7 @@ gh release create v0.9.0 dist/Underglow-Setup-0.9.0.exe dist/Underglow-Setup-0.9
 
 `src/main/updates.js` decides when to look and what to offer; [electron-updater](https://www.electron.build/auto-update) downloads the installer
 and checks it against the checksum in `latest.yml`. The installer isn't signed, so that release page is all the app trusts: keep two-factor
-sign-in on for the GitHub account. The app holds no GitHub key, so it sees releases only while the repo is public.
+sign-in on for the GitHub account. The app holds no GitHub key: it reads the public releases page as anyone would.
 
 ## Tests
 

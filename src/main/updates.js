@@ -1,6 +1,6 @@
 // Newer versions of Underglow, from its releases on GitHub (electron-updater does the fetching, and checks the installer
 // against the release's own checksum). Looked for shortly after starting and once a day; nothing is downloaded or
-// installed until the user says so. With no releases page to be seen (a private repo, no network) it stays quiet.
+// installed until the user says so. When the releases page can't be reached it stays quiet.
 // `state`: { kind, version, percent }, kind one of
 //   none | checking | newest | unreachable   (nothing to offer; the last three are told only in Settings)
 //   ready | getting | failed | installing    (a version to offer, or on its way)

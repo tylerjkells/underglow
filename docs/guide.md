@@ -111,4 +111,4 @@ Other files in `%APPDATA%\Underglow`:
 The live wallpaper keeps its browser cache in `%APPDATA%\Underglow Wallpaper` (see below).
 
 To take your settings to another PC, quit Underglow on both and copy `%APPDATA%\Underglow\settings.json` over. It can hold your
-private calendar links, so never put it in this repo.
+private calendar links, so don't post it anywhere, an issue here included.

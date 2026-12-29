@@ -1,7 +1,8 @@
 # Notice
 
-Underglow is a personal remake of **iBaila** (by YoMilly, https://aestheticmac.com/ibaila). It was made by a licensed
-owner of iBaila, with the creator's permission to recreate it for their own use and modify it.
+Underglow began as a remake of **iBaila** (by YoMilly, https://aestheticmac.com/ibaila). It was made by a licensed
+owner of iBaila, with the creator's permission to recreate and modify it, and is published with their permission. It is a separate app:
+YoMilly doesn't make or support it.
 
 ## Taken from iBaila 1.15.3 for Windows
 
@@ -32,8 +33,8 @@ it "Underglow", and make the edits listed under each one.
 
 ## Third-party parts that came with iBaila
 
-- `src/models/u2netp.onnx`: U²-Net (small), by Xuebin Qin et al. Apache License 2.0. It cuts out stickers.
-- `src/vendor/ort/`: ONNX Runtime Web, by Microsoft. MIT License. It runs the model in the page.
+- `src/models/u2netp.onnx`: U²-Net (small), by Xuebin Qin et al. [Apache License 2.0](licenses/u2net.txt). It cuts out stickers.
+- `src/vendor/ort/`: ONNX Runtime Web, by Microsoft. [MIT License](licenses/onnxruntime.txt). It runs the model in the page.
 
 ## Third-party parts Underglow adds
 
@@ -96,8 +97,9 @@ Underglow's own too. NotchNook and MyDockFinder gave the idea of a notch and a d
 | The browser extension | Its local WebSocket would need a pairing secret, and iBaila's extension ID and key belong to iBaila |
 | The welcome window and iBaila's own updates | Underglow has its own updates, from its own releases |
 
-## Personal use only
+## Using this code
 
-Don't publish or share Underglow: iBaila's terms don't allow redistributing the app, and the permission above was for
-personal use. Its GitHub repo, and the installers in its releases, hold iBaila's files too: keep the repo private
-unless iBaila's creator agrees to it being published.
+Underglow is published with the permission of iBaila's creator, YoMilly. iBaila's name, pages and helpers are still theirs, and that
+permission is for Underglow; it doesn't pass on to other projects. There is no open-source license on this repo: you're welcome to
+install Underglow, use it and read the code, but please ask before reusing it in something of your own. The third-party parts keep their own
+licenses, in [`licenses/`](licenses).

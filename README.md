@@ -5,15 +5,14 @@ your screen, a glass player with synced lyrics, a notch, widgets, and a dock and
 
 ![A purple desktop with Underglow's notch open at the top, a turntable player and a weather widget](docs/images/desktop.png)
 
-> **Personal use only.** Underglow includes parts of iBaila, so please don't share it or its installer.
-> [NOTICE.md](NOTICE.md) has the details.
+Underglow grew out of [**iBaila**](https://aestheticmac.com/ibaila) by YoMilly, and is shared with their permission. It's its own app now: please
+bring questions about it here, not to them. [What came from iBaila](NOTICE.md).
 
 ## Install
 
 You need Windows 10 or 11 (64-bit). There's no account to make and no administrator password to enter.
 
-1. Open [**the newest release**](https://github.com/tylerjkells/underglow/releases/latest). If you get a "page not found", sign in to a
-   GitHub account that has access: this repo is private.
+1. Open [**the newest release**](https://github.com/tylerjkells/underglow/releases/latest). Only download Underglow from this page.
 2. Under **Assets**, download the file named `Underglow-Setup-….exe`, and run it.
 3. Windows will say it doesn't know the app, because the installer isn't signed. Click **More info**, then **Run anyway**.
 
@@ -72,11 +71,19 @@ part in Underglow.
 - **The lyrics are wrong or missing.** Open the player's lyrics menu, choose **Search for Lyrics** and pick the right ones.
 - **The Claude chat asks you to sign in again.** Its sign-in is separate from the Claude app's, and it runs out now and then.
 
+Still stuck? [Open an issue](https://github.com/tylerjkells/underglow/issues) and say what you did and what you saw.
+
+## Your privacy
+
+Underglow has no account, no ads and no tracking. It looks up lyrics, covers, weather, scores and headlines on public services, and sends each
+only what it's looking for, such as a song's name or your city. Your settings, notes, listening history and calendar links stay on your PC.
+[Where the data comes from](NOTICE.md#underglows-own).
+
 ## Update or uninstall
 
 - **Update**: Underglow looks for a new version once a day and tells you in the notch. Click **Update**: it downloads, installs and opens
-  again by itself, with your settings kept. To look right away, go to Settings → General → **Check for Updates**. While this repo is
-  private the app can't see new versions, so install the newer release over the old one instead.
+  again by itself, with your settings kept. To look right away, go to Settings → General → **Check for Updates**. If you have
+  0.8.0 or older, install the newest release over it once; it can't update itself yet.
 - **Uninstall**: quit Underglow (right-click its tray icon), then remove it in Windows Settings → Apps → Installed apps. Your settings stay in
   `%APPDATA%\Underglow`; delete that folder too if you don't want them.
 
