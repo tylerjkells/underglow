@@ -1,7 +1,7 @@
 {
   "name": "underglow",
   "productName": "Underglow",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "description": "A Windows desktop that moves with your music: edge light, glass player, lyrics, live wallpaper and widgets",
   "main": "src/main/main.js",
   "private": true,

@@ -32,6 +32,8 @@ class LiveWall {
     this.clip = null;           // the song's clip on disk: { name, kind, source }
     this.status = { isOn: false, state: 'off', fraction: 0 };
     this.away = false;
+    this.nightAbove = null;     // the desk cleared: display id → the curtain's window there, for the clip to lie over
+    this.nightTold = '';
     this.cover = [];
     this.stopTimer = null;
     this.findFor = '';
@@ -172,6 +174,7 @@ class LiveWall {
   /** Every display told what to show, by the wallpaper's process (started if need be). */
   push() {
     if (!this.wanted()) {
+      if (this.nightTold) this.tellNight();
       if (this.host && !this.stopTimer) {
         const displays = this.displays();
         this.tell({ type: 'show', displays: displays.map(shape), states: Object.fromEntries(displays.map((d) => [d.id, { ...this.stateFor(d, [d]), top: null, topVisible: false, base: null }])) });
@@ -185,6 +188,29 @@ class LiveWall {
     if (!this.startHost()) return;
     const displays = this.displays();
     this.tell({ type: 'show', displays: displays.map(shape), states: Object.fromEntries(displays.map((d) => [d.id, this.stateFor(d, displays)])) });
+    this.tellNight();
+  }
+
+  /** The desk cleared: the clip over the curtain too, drawn by the wallpaper's process as on the desktop (drawn with the
+   *  player and the light, it was held back by them); null once it is over. Whether there is any to wait for. */
+  night(above) {
+    const was = Boolean(this.nightAbove && this.nightTold);
+    this.nightAbove = above;
+    if (above) { this.push(); return Boolean(this.nightTold); }
+    this.nightTold = '';
+    if (was && this.host) this.tell({ type: 'night', displays: null });
+    return was && Boolean(this.host);
+  }
+
+  tellNight() {
+    if (!this.nightAbove) return;
+    const displays = screen.getAllDisplays().filter((d) => this.nightAbove[d.id]);
+    const states = Object.fromEntries(displays.map((d) => [d.id, { ...this.stateFor(d, [d]), covered: false, darkness: 0 }]));
+    const message = { type: 'night', displays: displays.map(shape), states, above: this.nightAbove };
+    const text = JSON.stringify(message);
+    if (text === this.nightTold) return;
+    this.nightTold = text;
+    this.tell(message);
   }
 
   // ---- the wallpaper's process ----------------------------------------------------------------------------------------
@@ -225,6 +251,7 @@ class LiveWall {
         if (this.host !== host) return;
         this.host = null;
         this.shown = '';
+        this.nightTold = '';
         this.failures = Date.now() - host.startedAt < HOST_QUICK_MS ? this.failures + 1 : 0;
         console.warn(`[wallpaper] its process ended (${code})${this.failures >= HOST_TRIES ? ': left off' : ''}`);
         setTimeout(() => this.push(), HOST_RESTART_MS);
@@ -262,6 +289,8 @@ class LiveWall {
 
   heardFromHost(message) {
     if (message.type === 'log') console.log(String(message.text).slice(0, 2000));
+    else if (message.type === 'night-shown') this.underglow.clearDesk?.lift();
+    else if (message.type === 'night-over') this.underglow.clearDesk?.nightOver();
     else if (message.type === 'still') {
       // The still of the main display's wallpaper is what the glass of the panel blurs.
       if (message.display !== (this.underglow.playlist?.display().id ?? screen.getPrimaryDisplay().id)) return;
@@ -283,14 +312,14 @@ class LiveWall {
     setTimeout(() => { try { host.child?.kill(); } catch { /* gone */ } }, HOST_STOP_MS).unref?.();
   }
 
-  /** Test hook: code run in the first wallpaper page, its answer. */
-  evalWall(code, timeoutMs = 120000) {
+  /** Test hook: code run in the first wallpaper page (`night`: the one over the curtain), its answer. */
+  evalWall(code, timeoutMs = 120000, night = false) {
     if (!this.host?.socket) return Promise.resolve({ error: 'no wallpaper process' });
     const id = crypto.randomUUID();
     return new Promise((resolve) => {
       this.evals.set(id, resolve);
       setTimeout(() => { if (this.evals.delete(id)) resolve({ error: 'no answer' }); }, timeoutMs);
-      this.tell({ type: 'eval', id, code });
+      this.tell({ type: 'eval', id, code, night });
     });
   }
 

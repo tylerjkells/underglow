@@ -162,13 +162,13 @@ class Plane {
     const from = getComputedStyle(this.el).opacity;
     this.el.getAnimations().forEach((a) => a.cancel());
     this.el.style.opacity = '0';
-    this.el.animate([{ opacity: from, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.03)' }], { duration: LEAVING, easing: 'ease-in' })
+    this.el.animate([{ opacity: from, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.03)' }], { duration: state.leaving ?? LEAVING, easing: 'ease-in' })
       .finished.then(() => {
         this.fading = false;
         inSight();
         if (!this.shown && !this.item && this.video) { release(this.video); this.video = null; }
       }).catch(() => {});
-    setTimeout(changed, LEAVING + 200);
+    setTimeout(changed, (state.leaving ?? LEAVING) + 200);
   }
 
   shade(darkness) { this.shadeEl.style.opacity = String(dim(darkness)); }

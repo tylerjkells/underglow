@@ -1,11 +1,15 @@
 // Clear the desk (the desktop player's moon button): the wallpaper drawn over every window like a curtain, on every
-// display, with Underglow's own windows and the light above it; then the live wallpaper's clip over the curtain. Pressed
-// again, or another app's window brought to the front, and the curtain opens.
+// display, with Underglow's own windows and the light above it; then the live wallpaper's clip over the curtain, in a
+// window of the wallpaper's process (livewall.js night). Pressed again, or another app's window brought to the front, and
+// the curtain opens.
 const { BrowserWindow, ipcMain, screen } = require('electron');
 const frost = require('./frost');
 
 const FRONT_GRACE_MS = 1500;
 const OPEN_FALLBACK_MS = 2000;
+const NIGHT_OVER_MS = 1200;   // the clip's windows said nothing of being gone: the curtain opens all the same
+
+const handleOf = (win) => { const b = win.getNativeWindowHandle(); return String(b.length >= 8 ? b.readBigUInt64LE(0) : b.readUInt32LE(0)); };
 
 class ClearDesk {
   constructor(underglow) {
@@ -13,23 +17,13 @@ class ClearDesk {
     this.active = false;
     this.curtains = new Map();   // webContents id → { win, closed }
     this.begunAt = 0;
+    this.opening = null;         // the curtain about to open, once the clip is gone
     this.lifted = [];
     underglow.nowPlaying.on('line', (line) => { if ('front' in line) this.front(line.front); });
     this.answers();
   }
 
   toggle() { if (this.active) this.end(); else this.begin(); }
-
-  /** What the curtain shows: the Windows wallpaper, and over it the clip playing on the desktop or the user's video. */
-  media() {
-    const wall = this.underglow.livewall;
-    const playing = Boolean(this.underglow.nowPlaying.song?.playing);
-    const top = wall?.top();
-    return {
-      picture: frost.wallpaperUrl(this.underglow.pageUrl),
-      clip: (playing && top?.url) || wall?.base()?.url || null,
-    };
-  }
 
   begin() {
     this.active = true;
@@ -48,7 +42,7 @@ class ClearDesk {
       webPreferences: { preload: this.underglow.preload, sandbox: true, contextIsolation: true, backgroundThrottling: false },
     });
     win.setAlwaysOnTop(true, 'screen-saver');
-    const entry = { win, closed: false };
+    const entry = { win, display: display.id, closed: false };
     this.curtains.set(win.webContents.id, entry);
     win.once('ready-to-show', () => {
       if (win.isDestroyed() || !this.active) return;
@@ -56,7 +50,7 @@ class ClearDesk {
       win.setBounds(display.bounds);
       this.lift();
       setTimeout(() => this.lift(), 600);
-      win.webContents.send('curtain-close', this.media());
+      win.webContents.send('curtain-close', { picture: frost.wallpaperUrl(this.underglow.pageUrl) });
     });
     win.on('closed', () => {
       for (const [id, e] of this.curtains) if (e === entry) this.curtains.delete(id);
@@ -67,6 +61,7 @@ class ClearDesk {
 
   /** Underglow's windows over the curtain: the player, clock, playlist and the panels it opens, then the light. */
   lift() {
+    if (!this.active) return;
     const { underglow } = this;
     this.lifted = [underglow.desk?.win, ...underglow.widgets.map((w) => w.win), underglow.artist?.win, underglow.effects?.win]
       .filter((w) => w && !w.isDestroyed());
@@ -89,8 +84,25 @@ class ClearDesk {
     this.active = false;
     this.underglow.nowPlaying.command('watch-front off');
     this.underglow.desk?.send('desk-clear', false);
+    const leaving = [...this.curtains.values()];
+    const open = () => {
+      if (this.opening !== open) return;
+      this.opening = null;
+      clearTimeout(timer);
+      this.drawBack(leaving);
+    };
+    const timer = setTimeout(open, NIGHT_OVER_MS);
+    this.opening = open;
+    const hasClip = this.underglow.livewall?.night(null);
     this.setCurtained(false);
-    for (const { win } of this.curtains.values()) {
+    if (!hasClip) open();
+  }
+
+  /** The clip is back to the wallpaper and its windows are gone: now the curtain goes. */
+  nightOver() { this.opening?.(); }
+
+  drawBack(curtains) {
+    for (const { win } of curtains) {
       if (win.isDestroyed()) continue;
       win.webContents.send('curtain-open');
       setTimeout(() => { if (!win.isDestroyed()) win.destroy(); }, OPEN_FALLBACK_MS);
@@ -125,7 +137,9 @@ class ClearDesk {
       const entry = this.curtains.get(event.sender.id);
       if (!entry || !this.active) return;
       entry.closed = true;
-      if ([...this.curtains.values()].every((e) => e.closed)) this.setCurtained(true);
+      if (![...this.curtains.values()].every((e) => e.closed)) return;
+      this.setCurtained(true);
+      this.underglow.livewall?.night(Object.fromEntries([...this.curtains.values()].map((e) => [e.display, handleOf(e.win)])));
     });
     ipcMain.on('curtain-opened', (event) => {
       const entry = this.curtains.get(event.sender.id);
