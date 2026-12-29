@@ -481,6 +481,7 @@ namespace IBailaWatch {
                     RECT r; MONITORINFO info = new MONITORINFO();
                     info.cbSize = Marshal.SizeOf(typeof(MONITORINFO));
                     if (cls != "Progman" && cls != "WorkerW" && cls != "Shell_TrayWnd" && cls != "Shell_SecondaryTrayWnd"
+                        && !(IsZoomed(h) && (GetWindowLong(h, -16) & 0xC00000) == 0xC00000)   // merely maximized, with the taskbar away
                         && GetWindowRect(h, out r) && GetMonitorInfo(MonitorFromWindow(h, 2), ref info)) {
                         RECT m = info.rcMonitor;
                         int state = 0; SHQueryUserNotificationState(out state);

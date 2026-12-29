@@ -38,6 +38,9 @@ function change(path, value) {
 
 const icon = (paths) => `<svg viewBox="0 0 24 24">${paths}</svg>`;
 const ICONS = {
+  bar: icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/>'),
+  dock: icon('<rect x="3" y="13" width="18" height="7" rx="2.5"/><path d="M7.5 16.5h.1M12 16.5h.1M16.5 16.5h.1"/>'),
+  notch: icon('<path d="M3 5h18M7 5v3a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3V5"/>'),
   light: icon('<circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>'),
   colors: icon('<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.8-1.8 0-1.1-.9-1.5-.9-2.6 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>'),
   desktop: icon('<rect x="4" y="7" width="16" height="11" rx="2"/><path d="M7 4h10"/>'),
@@ -113,13 +116,41 @@ function groups() {
       <span class="label" id="lyrics-font-label">${t('Font')}</span><div class="fonts">${FACES.map((f) =>
       `<button data-font="${f.key}" style='font: ${f.css.replace('{size}', '17')}'>${escape(f.name)}</button>`).join('')}</div>
       ${block('Lyrics over apps', 'cornerLyrics.isOn', `
-        <p class="note">The line being sung, in a corner over your apps. Clicks go through it, and it fades from under the pointer.</p>
-        ${segments('Corner', 'cornerLyrics.corner', [['topLeft', 'Top left'], ['topRight', 'Top right'], ['bottomLeft', 'Bottom left'], ['bottomRight', 'Bottom right']])}
+        <p class="note">The line being sung, in a corner over your apps. Clicks go through it, and it fades from under the pointer, except on its buttons.</p>
+        ${segments('Corner', 'cornerLyrics.corner', [['topLeft', 'Top left'], ['topRight', 'Top right'], ['bottomLeft', 'Bottom left'], ['bottomRight', 'Bottom right'], ['notch', 'Notch']])}
         ${segments('Show', 'cornerLyrics.when', [['covered', 'When apps cover the player'], ['always', 'Always']])}
         ${slider(t('Size'), 'cornerLyrics.size')}
-        ${toggleRow('Song, artist and album', 'cornerLyrics.showSong')}
+        ${toggleRow('Song, artist and album', 'cornerLyrics.showSong')}${toggleRow('Previous, play and next buttons', 'cornerLyrics.controls')}
         ${toggleRow('Dark backdrop', 'cornerLyrics.backdrop')}${toggleRow(t('Artwork color'), 'cornerLyrics.useArtworkColor')}
         <p class="note">Ctrl+Alt+L moves it to the next corner. Ctrl+Alt+Shift+L turns it on or off.</p>`)}`],
+    ['notch', 'Notch', block('Notch', 'notch.isOn', `
+      <p class="note">At the top of the screen: the song, a timer or Claude at work. It opens into a player, a shelf for files, notes, sound and more.</p>
+      ${segments('Shape', 'notch.shape', [['notch', 'Notch'], ['pill', 'Pill']])}
+      ${segments('Opens', 'notch.openOn', [['hover', 'When pointed at'], ['click', 'On a click']])}
+      ${slider(t('Size'), 'notch.size')}
+      ${toggleRow('Hide in full-screen apps and games', 'notch.hideInFullScreen')}
+      <span class="label">Next to the player</span>
+      ${toggleRow('Weather', 'notch.weather')}${toggleRow('Next event', 'notch.calendar')}${toggleRow('Focus timer', 'notch.focus')}
+      <span class="label">Tabs</span>
+      ${toggleRow('Shelf for files', 'notch.shelf')}${toggleRow('Notes and to-dos', 'notch.notes')}${toggleRow('Sound: outputs and each app’s volume', 'notch.sound')}${toggleRow('Claude Code', 'notch.claude')}
+      <span class="label">Shows for a moment</span>
+      ${toggleRow('A new song', 'notch.tellSongs')}${toggleRow('Claude finished or needs you', 'notch.tellClaude')}
+      ${segments('Claude in the notch', 'notch.chatModel', [['haiku', 'Quickest'], ['sonnet', 'Balanced'], ['opus', 'Smartest']])}
+      <p class="note">What you ask in the notch goes to Claude through Claude Code, on your own plan and its limits. Your sessions’ state is only read from the files Claude Code keeps on this PC.</p>`)],
+    ['bar', 'Top bar', block('Top bar', 'bar.isOn', `
+      <p class="note">Your PC’s menu, the app in front, and the clock, sound and network. While MyDockFinder runs it waits; quit MyDockFinder and it takes its place.</p>
+      ${segments('Look', 'bar.look', [['clear', 'See-through'], ['black', 'Black']])}
+      ${toggleRow('Weather', 'bar.weather')}${toggleRow('Tray icons', 'bar.tray')}${toggleRow('Bluetooth', 'bar.bluetooth')}${toggleRow('Network', 'bar.network')}${toggleRow('Sound (scroll on it for volume)', 'bar.sound')}${toggleRow('Search', 'bar.search')}${toggleRow('Seconds in the clock', 'bar.seconds')}`)],
+    ['dock', 'Dock', block('Dock', 'dock.isOn', `
+      <p class="note">Your apps at the bottom of the screen. Drag to reorder, drag up to remove, drop a file or folder to add it. While MyDockFinder runs it waits; quit MyDockFinder and it takes its place.</p>
+      ${segments('Look', 'dock.look', [['clear', 'See-through'], ['black', 'Black']])}
+      ${slider(t('Size'), 'dock.size')}
+      ${slider('Grow under the pointer', 'dock.magnify')}
+      ${segments('When not used', 'dock.behavior', [['stay', 'Stays'], ['smart', 'Makes way'], ['hide', 'Hides']])}
+      <p class="note">It floats over your windows and takes no space from them. “Makes way” slides it off while a window is under it; touch the bottom of the screen to bring it back.</p>
+      ${toggleRow('Window previews', 'dock.previews')}${toggleRow('Launchpad', 'dock.launchpad')}${toggleRow('Trash', 'dock.trash')}
+      ${toggleRow('Hide Windows’ taskbar', 'dock.hideTaskbar')}
+      <p class="note">The taskbar comes back when the dock is turned off or Underglow quits.</p>`)],
     ['clock', t('Clock'), block(t('Desktop Clock'), 'clock.isOn', `
       ${slider(t('Size'), 'clock.size')}${slider(t('Height'), 'clock.stretch')}${slider(t('Weight'), 'clock.weight')}${slider(t('Glass Color'), 'clock.tint')}
       ${toggleRow(t('Artwork color'), 'clock.useArtworkColor')}${toggleRow(t('Show date'), 'clock.showDate')}

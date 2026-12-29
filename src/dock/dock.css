@@ -1,0 +1,27 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; background: transparent; user-select: none; cursor: default; }
+body { font: 500 13px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: rgba(255, 255, 255, 0.95); }
+button { font: inherit; color: inherit; border: 0; background: none; outline: none; }
+#all { position: absolute; inset: 0; will-change: transform; }
+#plate { position: absolute; left: 0; bottom: 6px; will-change: transform; border-radius: 22px; background: linear-gradient(rgba(58, 60, 72, 0.74), rgba(38, 40, 50, 0.74)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 26px rgba(0, 0, 0, 0.3); }
+.black #plate { background: #000; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+.item { position: absolute; left: 0; bottom: 0; transform-origin: 0 100%; outline: none; will-change: transform; }
+.item img, .item svg { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; }
+.plated { background: #f4f4f6; border-radius: 23%; padding: 13%; }
+.item.pressed img, .item.pressed svg { filter: brightness(0.65); }
+.dot { position: absolute; left: 0; bottom: 0; width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); opacity: 0; transition: opacity 0.2s; will-change: transform; }
+.dot.on { opacity: 1; }
+.item.dragged { z-index: 3; opacity: 0.85; } .item.dragged.off { opacity: 0.4; }
+.item.launching .face { animation: hop 0.62s cubic-bezier(0.33, 0, 0.67, 1) infinite alternate; }
+.face { width: 100%; height: 100%; }
+@keyframes hop { from { transform: none; } to { transform: translateY(-34%); } }
+.line { position: absolute; left: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, 0.26); }
+#tip { position: absolute; left: 0; bottom: 0; padding: 5px 11px; border-radius: 8px; background: rgba(30, 31, 38, 0.95); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 4px 14px rgba(0, 0, 0, 0.35); white-space: nowrap; opacity: 0; will-change: transform; transition: opacity 0.12s; pointer-events: none; }
+#tip.on { opacity: 1; }
+#previews { position: absolute; left: 0; bottom: 0; display: flex; gap: 8px; padding: 10px; border-radius: 16px; background: rgba(30, 31, 38, 0.96); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 10px 34px rgba(0, 0, 0, 0.45); opacity: 0; transform-origin: 50% 100%; pointer-events: none; transition: opacity 0.14s ease-out; }
+#previews.on { opacity: 1; pointer-events: auto; }
+.window { width: 230px; padding: 6px; border-radius: 10px; position: relative; } .window:hover { background: rgba(255, 255, 255, 0.12); } .window:active { background: rgba(255, 255, 255, 0.2); }
+.window b { display: block; font-weight: 500; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 22px 6px 2px; text-align: left; }
+.window .picture { height: 134px; display: flex; align-items: center; justify-content: center; } .window img { max-width: 100%; max-height: 100%; border-radius: 5px; } .window .picture.none img { width: 64px; }
+.window .cross { position: absolute; right: 6px; top: 4px; width: 20px; height: 20px; padding: 5px; border-radius: 50%; } .window .cross:hover { background: rgba(255, 90, 80, 0.9); }
+@media (prefers-reduced-motion: reduce) { .item.launching .face { animation: none; opacity: 0.6; } }

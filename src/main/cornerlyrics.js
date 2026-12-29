@@ -2,17 +2,24 @@
 // through it, it never takes the keyboard, and it fades from under the pointer; a shortcut moves it to the next corner.
 // Shown while a song with words plays and, unless set to always, only when apps hide the desktop player.
 const { BrowserWindow, ipcMain, screen } = require('electron');
+const { keepPresses } = require('./presses');
 
 const CORNERS = [['bottomRight', 'Bottom right'], ['bottomLeft', 'Bottom left'], ['topLeft', 'Top left'], ['topRight', 'Top right']];
+const PLACES = [...CORNERS, ['notch', 'In the notch']];   // or under the notch (main/notch.js), without a card of its own
 const WIDTH = 500;
 const HEIGHT = 250;
 const MARGIN = 14;
 const HIDDEN_SHARE = 0.35;    // this much of the player behind apps, and its own words can't be followed
-const POINTER_MS = 120;
+const POINTER_MS = 50;
 const LEAVE_MS = 350;         // the page's fade, before its window goes
 
 const cornerOf = (corner) => (CORNERS.some(([id]) => id === corner) ? corner : CORNERS[0][0]);
-const nextCorner = (corner) => CORNERS[(CORNERS.findIndex(([id]) => id === cornerOf(corner)) + 1) % CORNERS.length][0];
+/** The place after this one; the notch among them while it is on. */
+const nextCorner = (corner, hasNotch = false) => {
+  const places = hasNotch ? PLACES : CORNERS;
+  const at = places.findIndex(([id]) => id === corner);
+  return places[(at < 0 ? 1 : at + 1) % places.length][0];
+};
 
 /** Where a window of this size stands in a corner of `area`. */
 function placeIn(area, corner, { width, height }) {
@@ -44,11 +51,13 @@ class CornerLyrics {
     this.hasWords = false;
     this.shown = false;
     this.card = null;       // the words' own place in the window, from the page
+    this.buttons = null;    // and its buttons', which take clicks
     this.under = false;
+    this.solid = false;
     const mine = (event) => this.win && event.sender === this.win.webContents;
     ipcMain.handle('corner-hello', (event) => (mine(event) ? { style: this.settings(), now: underglow.desk.now() } : null));
     ipcMain.on('corner-words', (event, has) => { if (mine(event)) { this.hasWords = Boolean(has); this.update(); } });
-    ipcMain.on('corner-card', (event, card) => { if (mine(event)) this.card = card; });
+    ipcMain.on('corner-card', (event, card, buttons) => { if (mine(event)) { this.card = card; this.buttons = buttons; } });
   }
 
   settings() { return this.underglow.settings.get().cornerLyrics; }
@@ -90,7 +99,8 @@ class CornerLyrics {
     });
     win.setIgnoreMouseEvents(true);
     win.setAlwaysOnTop(true, 'floating');
-    win.on('closed', () => { if (this.win === win) { this.win = null; this.shown = false; clearInterval(this.pointerTimer); } });
+    keepPresses(win.webContents, () => false);
+    win.on('closed', () => { if (this.win === win) { this.win = null; this.shown = false; this.solid = false; clearInterval(this.pointerTimer); } });
     win.webContents.on('console-message', (event) => { if (event.level === 'error' || event.level === 'warning') console.warn(`[corner lyrics] ${event.message}`); });
     win.webContents.on('render-process-gone', () => { this.close(); setTimeout(() => this.sync(), 1000); });
     win.loadURL(this.underglow.pageUrl('cornerlyrics/corner.html'));
@@ -127,8 +137,11 @@ class CornerLyrics {
   /** Shown or hidden, as things are now. */
   update() {
     if (!this.win) return;
-    const show = Boolean(this.hasWords && this.underglow.nowPlaying.song?.playing && !this.underglow.away
+    const wanted = Boolean(this.hasWords && this.underglow.nowPlaying.song?.playing && !this.underglow.away
       && !this.steppedAside() && (this.settings().when === 'always' || this.playerHidden()));
+    const inNotch = this.inNotch();
+    this.underglow.notch?.showLyrics(wanted && inNotch);
+    const show = wanted && !inNotch;
     if (show === this.shown) return;
     this.shown = show;
     this.send('corner-show', show);
@@ -137,19 +150,27 @@ class CornerLyrics {
     if (show) {
       this.win.showInactive();
       this.pointerTimer = setInterval(() => this.feelPointer(), POINTER_MS);
-    } else this.leaveTimer = setTimeout(() => { if (this.win && !this.shown) this.win.hide(); }, LEAVE_MS);
+    } else {
+      if (this.solid) { this.solid = false; this.win.setIgnoreMouseEvents(true); }
+      this.leaveTimer = setTimeout(() => { if (this.win && !this.shown) this.win.hide(); }, LEAVE_MS);
+    }
   }
 
   feelPointer() {
     if (!this.win || !this.card) return;
     const p = screen.getCursorScreenPoint();
     const b = this.win.getBounds();
-    const x = p.x - b.x - this.card.x, y = p.y - b.y - this.card.y;
-    const under = x >= -6 && y >= -6 && x <= this.card.width + 6 && y <= this.card.height + 6;
+    const over = (box, room) => Boolean(box) && p.x - b.x >= box.x - room && p.y - b.y >= box.y - room && p.x - b.x <= box.x + box.width + room && p.y - b.y <= box.y + box.height + room;
+    const solid = over(this.buttons, 1);
+    if (solid !== this.solid) { this.solid = solid; this.win.setIgnoreMouseEvents(!solid); }
+    const under = !solid && over(this.card, 6);
     if (under !== this.under) { this.under = under; this.send('corner-under', under); }
   }
 
-  move(corner = nextCorner(this.settings().corner)) {
+  /** Shown under the notch rather than in a corner. */
+  inNotch() { return this.settings().corner === 'notch' && Boolean(this.underglow.settings.get().notch?.isOn); }
+
+  move(corner = nextCorner(this.settings().corner, Boolean(this.underglow.settings.get().notch?.isOn))) {
     // Asked to move while off: turned on where it is.
     this.underglow.settings.set({ cornerLyrics: this.settings().isOn ? { corner } : { isOn: true } });
   }
@@ -160,4 +181,4 @@ class CornerLyrics {
   again() { this.send('corner-again', true); }
 }
 
-module.exports = { CornerLyrics, CORNERS, nextCorner, placeIn, shareHidden };
+module.exports = { CornerLyrics, CORNERS, PLACES, nextCorner, placeIn, shareHidden };

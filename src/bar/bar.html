@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>Underglow Bar</title>
+<link rel="stylesheet" href="bar.css">
+</head>
+<body>
+<div id="bar"><i id="slide"></i>
+  <div class="side"><button data-menu="pc" aria-label="PC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="7.5"/></svg></button><button data-menu="app" id="app"></button><button data-menu="windows">Window</button></div>
+  <div class="side" id="right"></div>
+</div>
+<script type="module" src="bar.js"></script>
+</body>
+</html>

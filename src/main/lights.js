@@ -3,6 +3,7 @@
 // (window.open, by name: light-top, light-bottom, light-left, light-right) and draws in each; this process places them,
 // from the layout it sends the page first.
 const { BrowserWindow, screen } = require('electron');
+const { holdPlace } = require('./holdplace');
 
 const EDGE_WINDOW = {
   show: false,
@@ -92,6 +93,7 @@ class DisplayLight {
     win.setAlwaysOnTop(true, 'screen-saver');
     win.on('closed', () => { if (this.edges.get(edge) === win) this.edges.delete(edge); });
     this.place(edge, win);
+    holdPlace(win, () => this.layout?.bounds[edge]);
     win.showInactive();
   }
 

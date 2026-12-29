@@ -1,0 +1,34 @@
+<!doctype html>
+<html data-own-brightness>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'">
+<title>Underglow Notch</title>
+<link rel="stylesheet" href="notch.css">
+</head>
+<body>
+<div id="wipe"></div>
+<div id="stage"><div id="shape">
+  <div id="closed">
+    <div id="ears"><span id="left"><img id="mini" alt="" draggable="false"></span><span id="right"><b id="claude-mark"></b><b id="claude-step"></b><b id="count"></b><b id="bars"><i></i><i></i><i></i><i></i><i></i></b></span></div>
+    <div id="under"><div id="lyric"></div><div id="peek"><b></b><span></span></div></div>
+  </div>
+  <div id="open" inert>
+    <nav id="tabs"></nav>
+    <section data-tab="home">
+      <img id="cover" alt="" draggable="false">
+      <div id="song"><div id="title"></div><div id="by"></div>
+        <div id="seek"><i></i></div><div id="times"><span></span><span></span></div>
+        <div id="keys"><button data-song="previous" aria-label="Previous"></button><button data-song="toggle" aria-label="Play or pause"></button><button data-song="next" aria-label="Next"></button>
+          <label id="loud"><span></span><input type="range" min="0" max="1" step="0.01" aria-label="Volume"></label></div></div>
+      <div id="day"></div>
+    </section>
+    <section data-tab="shelf"><div id="files"></div></section>
+    <section data-tab="notes"><div id="todos"><form><input placeholder="Add a to-do" maxlength="300" aria-label="Add a to-do"></form><div class="list"></div></div><textarea id="note" placeholder="Notes" spellcheck="false" aria-label="Notes"></textarea></section>
+    <section data-tab="sound"><div id="outputs"></div><div id="mixer"></div></section>
+    <section data-tab="claude"><div id="chat" hidden><div id="chat-head"><button type="button" id="chat-back"></button><span class="space"></span><button type="button" data-do="chat-new">New chat</button></div><div id="talk" aria-live="polite"></div></div><form id="ask"><input placeholder="Ask Claude" maxlength="14000" spellcheck="false" aria-label="Ask Claude"><button type="button" id="ask-back" title="Back to the chat here" hidden>Chat</button><button type="button" id="ask-folder" title="Where the session starts"></button><span id="ask-kind" role="radiogroup" aria-label="Where to ask"><button type="button" role="radio" data-kind="here" title="Answered here, in the notch">Here</button><button type="button" role="radio" data-kind="chat" title="A new chat in the Claude app">App</button><button type="button" role="radio" data-kind="code" title="A new Code session in the Claude app">Code</button></span><button id="ask-go" aria-label="Send" title="Send"></button></form><div id="sessions"></div></section>
+  </div>
+</div></div>
+<script type="module" src="notch.js"></script>
+</body>
+</html>

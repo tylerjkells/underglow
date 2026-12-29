@@ -5,7 +5,11 @@
 html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; cursor: default; }
 body { display: flex; opacity: 0; transition: opacity 0.3s ease; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; }
 body.shown { opacity: 1; }
-body.shown.under { opacity: 0.07; transition-duration: 0.15s; }
+/* Under the pointer all of it fades but the buttons, in a capsule of their own. */
+#words, #cover, #song .about { transition: opacity 0.2s ease; }
+#card { transition: background-color 0.2s ease, border-color 0.2s ease; }
+body.under #words, body.under #cover, body.under #song .about { opacity: 0.07; }
+body.under.backdrop #card { background-color: transparent; border-color: transparent; }
 body.bottomRight { align-items: flex-end; justify-content: flex-end; text-align: right; }
 body.bottomLeft { align-items: flex-end; justify-content: flex-start; }
 body.topLeft { align-items: flex-start; justify-content: flex-start; }
@@ -31,7 +35,9 @@ body:not(.backdrop) #next { opacity: 0.95; font-weight: 500; }
 .topLeft #card, .topRight #card { flex-direction: column-reverse; }
 #song { display: flex; align-items: center; gap: calc(9px * var(--s)); min-width: 0; }
 .bottomRight #song, .topRight #song { flex-direction: row-reverse; }
-body:not(.song) #song { display: none; }
+.bottomRight #line, .topRight #line { align-self: flex-end; margin-left: auto; }
+body:not(.song) #cover, body:not(.song) #song .about { display: none; }
+body:not(.song):not(.controls) #song { display: none; }
 #cover { width: calc(34px * var(--s)); height: calc(34px * var(--s)); border-radius: calc(6px * var(--s)); object-fit: cover; flex: none; }
 #cover:not([src]) { display: none; }
 #song .about { min-width: 0; }
@@ -40,4 +46,14 @@ body:not(.song) #song { display: none; }
 #by { font-size: calc(12px * var(--s)); opacity: 0.62; }
 body:not(.backdrop) #by { opacity: 0.92; font-weight: 500; }
 #by:empty { display: none; }
+#song .about { flex: 0 1 auto; }
+#buttons { flex: none; display: flex; align-items: center; gap: calc(2px * var(--s)); padding: calc(3px * var(--s)); border-radius: 99px;
+  background: rgba(38, 38, 44, 0.92); margin-left: auto; }
+.bottomRight #buttons, .topRight #buttons { margin-left: 0; margin-right: auto; }
+body:not(.controls) #buttons { display: none; }
+#buttons button { width: calc(28px * var(--s)); height: calc(26px * var(--s)); display: grid; place-items: center; border: 0; border-radius: 99px;
+  background: transparent; color: rgba(255, 255, 255, 0.86); transition: background-color 0.12s, transform 0.12s ease-out; }
+#buttons button:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+#buttons button:active { transform: scale(0.88); }
+#buttons svg { width: calc(14px * var(--s)); height: calc(14px * var(--s)); }
 @media (prefers-reduced-motion: reduce) { body, #line span { transition: none; } }

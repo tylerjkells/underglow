@@ -4,9 +4,11 @@
 
 // Started again by the live wallpaper (livewall.js startHost) to hold its windows in a process of their own.
 if (process.argv.includes('--underglow-wallpaper')) { require('./wallhost'); return; }
+// And by panels.js, to hold the bar, the dock and the notch in theirs.
+if (process.argv.includes('--underglow-panels')) { require('./panelhost'); return; }
 
 const {
-  app, BrowserWindow, desktopCapturer, ipcMain, powerMonitor, protocol, session,
+  app, BrowserWindow, desktopCapturer, ipcMain, powerMonitor, protocol, screen, session,
 } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -42,6 +44,13 @@ const { SpotifyLists } = require('./spotifylists');
 const { SpotifyQueue } = require('./spotifyqueue');
 const { ScreenCare } = require('./screencare');
 const { Volume } = require('./volume');
+const { Notch } = require('./notch');
+const { Panels } = require('./panels');
+const { Shell } = require('./shell');
+const { TopBar } = require('./topbar');
+const { Dock } = require('./dock');
+const { Launchpad } = require('./launchpad');
+const { TrayMenu } = require('./traymenu');
 const { Switcher } = require('./switcher');
 const { Shortcuts } = require('./shortcuts');
 const { FilePlayer } = require('./fileplayer');
@@ -83,6 +92,13 @@ const underglow = {
   relight: () => underglow.lights?.send('style', lightStyle()),
   care: null,
   volume: null,
+  panels: null,     // the bar's, the dock's and the notch's windows
+  notch: null,
+  shell: null,      // the open windows and apps, for the bar and the dock
+  bar: null,
+  dock: null,
+  launchpad: null,
+  trayMenu: null,   // the system tray's icons, from the bar
   sendAudio: (channel, value) => sendAudio(channel, value),
   openSettings: null,
   desk: null,
@@ -113,7 +129,7 @@ if (!app.requestSingleInstanceLock()) {
 app.on('window-all-closed', () => {});
 app.on('before-quit', (event) => {
   if (underglow.effects?.holdQuit(event)) return;   // the music app turned back up first: the quit comes again then
-  underglow.player?.stop(); underglow.volume?.stop(); underglow.livewall?.destroy(); for (const widget of underglow.widgets) widget.close(); underglow.cornerLyrics?.close(); underglow.desk?.close(); underglow.nowPlaying?.stop(); underglow.lights?.destroy(); });
+  underglow.player?.stop(); underglow.volume?.stop(); underglow.livewall?.destroy(); for (const widget of underglow.widgets) widget.close(); underglow.cornerLyrics?.close(); underglow.notch?.close(); underglow.trayMenu?.stop(); underglow.shell?.stop(); underglow.panels?.stop(); underglow.desk?.close(); underglow.nowPlaying?.stop(); underglow.lights?.destroy(); });
 
 async function start() {
   app.setAppUserModelId('com.underglow.light');
@@ -169,6 +185,17 @@ async function start() {
   underglow.videos = new Videos(underglow);
   const effects = underglow.effects = new Effects(underglow);
   underglow.volume = new Volume(underglow);
+  const panels = underglow.panels = new Panels({
+    src: SRC, preload: PRELOAD, i18n: () => underglow.settingsWin?.strings() ?? null,
+    onLost: () => { bar.sync(); dock.sync(); notch.sync(); cornerLyrics.sync(); },
+  });
+  const notch = underglow.notch = new Notch(underglow);
+  underglow.iconFolder = path.join(app.getPath('userData'), 'icons');
+  underglow.shell = new Shell(underglow);
+  underglow.trayMenu = new TrayMenu(underglow);
+  const bar = underglow.bar = new TopBar(underglow);
+  const dock = underglow.dock = new Dock(underglow);
+  underglow.launchpad = new Launchpad(underglow);
   underglow.clearDesk = new ClearDesk(underglow);
   underglow.lyricSearch = new LyricSearch(underglow);
   underglow.artist = new ArtistPage(underglow);
@@ -179,7 +206,8 @@ async function start() {
   stickers.register('playlist', () => underglow.playlist?.win);
   effects.on('running', () => underglow.aimLoopback?.());
   const settingsWin = underglow.settingsWin = new SettingsWindow(underglow);
-  underglow.openSettings = (group) => settingsWin.open(group);
+  // Opened from the bar, say, whose process had the click: Windows would leave it behind the other windows.
+  underglow.openSettings = (group) => { settingsWin.open(group); underglow.shell.bringForward(settingsWin.win); };
   underglow.toggleSettings = () => settingsWin.toggle();
   app.on('second-instance', () => settingsWin.open());
   const livewall = underglow.livewall = new LiveWall(underglow);
@@ -198,6 +226,9 @@ async function start() {
     desk.sync();
     for (const widget of underglow.widgets) widget.sync();
     livewall.sync();
+    bar.sync();
+    dock.sync();
+    notch.sync();
     cornerLyrics.sync();
     settingsWin.style();
   });
@@ -219,6 +250,9 @@ async function start() {
   });
   nowPlaying.on('fullscreen', (rects) => {
     underglow.fullscreen = rects;
+    notch.update();
+    bar.update();
+    dock.update();
     lights.stepAside(rects, settings.get().energy.hideInFullScreen);
     cornerLyrics.update();
   });
@@ -229,6 +263,9 @@ async function start() {
   followChoice();
   desk.sync();
   for (const widget of underglow.widgets) widget.sync();
+  bar.sync();
+  dock.sync();
+  notch.sync();
   cornerLyrics.sync();
   shortcuts.sync();
   tray.refresh();
@@ -236,13 +273,18 @@ async function start() {
   underglow.care = new ScreenCare(underglow);
   watchDesktop();
   watchAway();
+  // A bar or the taskbar came or went: Windows pushes the windows about, and there is more room or less.
+  let moving = null;
+  screen.on('display-metrics-changed', () => { clearTimeout(moving); moving = setTimeout(() => underglow.care.move(), 400); });
 
   ipcMain.on('light-lost', (event) => lights.lost(event.sender));
   ipcMain.on('audio-ready', (event) => {
     if (!audioWindow || event.sender !== audioWindow.webContents) return;
     sendAudio('music-plays', nowPlaying.state.playing);
     sendAudio('listen', nowPlaying.state.playing);
+    sendAudio('panels-meter', Boolean(notch.win));
   });
+  ipcMain.on('panels-meter', (event, value) => { if (audioWindow && event.sender === audioWindow.webContents) notch.send('meter', value); });
   listenToWindows();
   for (const name of ['on-battery', 'on-ac']) powerMonitor.on(name, () => lights.send('style', lightStyle()));
 }

@@ -14,7 +14,8 @@ const on = (channel) => (callback) => {
 const onMeter = (callback) => {
   const channel = new BroadcastChannel('ibaila-meter');
   channel.onmessage = (event) => callback(event.data);
-  return () => channel.close();
+  const off = on('meter')(callback);   // in the panels' own process: passed on by the app
+  return () => { channel.close(); off(); };
 };
 
 /** The words in the chosen language, asked once as the page loads (shared/i18n.js reads them). */
@@ -39,6 +40,7 @@ function translateStatic() {
 }
 /** Dimmed or faded out to spare the screen (main/screencare.js): slowly down, quickly up. */
 ipcRenderer.on('brightness', (_event, value) => {
+  if ('ownBrightness' in document.documentElement.dataset) return;   // dims itself (notch/, bar/, dock/)
   const { style } = document.documentElement;
   const isUp = value >= Number(style.opacity || 1);
   style.transition = `opacity ${isUp ? 0.35 : 4}s ease`;

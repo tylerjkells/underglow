@@ -3,7 +3,7 @@
 const { Menu, Tray, ipcMain, nativeImage, shell, app } = require('electron');
 const { ringIcon } = require('./icon');
 const { WIDGETS } = require('./settings');
-const { CORNERS } = require('./cornerlyrics');
+const { PLACES } = require('./cornerlyrics');
 
 class UnderglowTray {
   /** `underglow`: the app's shared parts (settings, nowPlaying, looks, engine, style(), sendAudio(), openSettings()). */
@@ -105,7 +105,7 @@ class UnderglowTray {
         { label: 'Show', type: 'checkbox', checked: s.cornerLyrics.isOn, click: (item) => corner({ isOn: item.checked }), ...shortcuts?.menuKeys('cornerToggle') },
         { label: 'Next corner', click: () => cornerLyrics.move(), ...shortcuts?.menuKeys('corner') },
         { type: 'separator' },
-        ...CORNERS.map(([id, title]) => ({ label: title, type: 'radio', checked: s.cornerLyrics.corner === id, click: () => corner({ corner: id, isOn: true }) })),
+        ...PLACES.filter(([id]) => id !== 'notch' || s.notch.isOn).map(([id, title]) => ({ label: title, type: 'radio', checked: s.cornerLyrics.corner === id, click: () => corner({ corner: id, isOn: true }) })),
       ],
     };
 
@@ -116,6 +116,9 @@ class UnderglowTray {
       { label: 'Light', type: 'checkbox', checked: s.isOn, click: (item) => set({ isOn: item.checked }) },
       toggle('Desktop player', 'desktop', 'isOn'),
       toggle('Playlist', 'playlist', 'isOn'),
+      toggle('Notch', 'notch', 'isOn'),
+      toggle('Top Bar', 'bar', 'isOn'),
+      toggle('Dock', 'dock', 'isOn'),
       toggle('Clock', 'clock', 'isOn'),
       toggle('Headlines', 'news', 'isOn'),
       { label: 'Widgets', submenu: WIDGETS.map(([part, title]) => toggle(title, part, 'isOn')) },

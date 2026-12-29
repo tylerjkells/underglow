@@ -4,6 +4,7 @@
 const { BrowserWindow, Menu, screen } = require('electron');
 const { keepPresses } = require('./presses');
 
+const MARGIN = 16;   // the empty edge a page leaves around its widget: it may go past the screen's, the widget itself not
 const DRAG_MS = 8;
 const DRAG_IDLE_TICKS = 2500;   // a drag that hears nothing for ~20 s or more ends by itself; a rest on the way doesn't end it
 
@@ -16,7 +17,7 @@ function fitAt(display) {
 class DeskWidget {
   /** `part`: its settings' key ('clock', 'playlist'); `page`: its page under src; `size`: the first size, before the
    *  page says its own; `defaultPlace`: its middle until dragged. */
-  constructor(underglow, { part, page, size, defaultPlace, rect = 'workArea', overhang = 0 }) {
+  constructor(underglow, { part, page, size, defaultPlace, rect = 'workArea', overhang = MARGIN }) {
     this.underglow = underglow;
     this.rect = rect;
     this.overhang = overhang;

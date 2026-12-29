@@ -151,7 +151,8 @@ function synth(context, into) {
  *  self-check asks for them. */
 export function passOn() {
   const api = window.ibaila;
-  let pulses = false, step = 0, stepAt = 0, askedUntil = 0;
+  let pulses = false, step = 0, stepAt = 0, askedUntil = 0, forPanels = false, count = 0;
+  api.listen('panels-meter', (on) => { forPanels = Boolean(on); });
   api.listen('tray-pulse', (on) => { pulses = Boolean(on); });
   api.listen('meter-ask', (until) => { askedUntil = until; });
   return (value) => {
@@ -159,5 +160,6 @@ export function passOn() {
     const now = Date.now();
     if (beat !== step && now - stepAt > 100) { step = beat; stepAt = now; api.send('tray-beat', beat); }
     if (now < askedUntil) api.send('meter-seen', value);
+    if (forPanels && ++count % 3 === 0) api.send('panels-meter', value);   // about 20 a second, for the notch's bars
   };
 }

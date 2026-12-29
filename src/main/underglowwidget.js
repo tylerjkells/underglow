@@ -12,6 +12,7 @@ class UnderglowWidget extends DeskWidget {
     this.title = title;
     this.lastData = '';
     this.running = false;
+    this.followers = new Set();   // others that show its data (the notch, the bar): it works for them with its window closed too
     const fromSettings = (event) => event.sender === underglow.settingsWin?.win?.webContents;
     ipcMain.handle(`${part}-hello`, (event) => (this.owns(event) ? this.model() : null));
     ipcMain.on(`${part}-size`, (event, size) => { if (this.owns(event)) this.resize(size || {}); });
@@ -34,24 +35,38 @@ class UnderglowWidget extends DeskWidget {
 
   sync() {
     super.sync();
-    if (this.win && !this.running) { this.running = true; this.lastData = ''; this.start(); }
+    this.work();
+  }
+
+  work() {
+    const on = Boolean(this.win) || this.followers.size > 0;
+    if (on && !this.running) { this.running = true; this.lastData = ''; this.start(); } else if (!on && this.running) { this.running = false; this.stop(); }
+  }
+
+  /** `callback(data)` told of its data from now on, or no longer. */
+  follow(callback, on = true) {
+    if (on === this.followers.has(callback)) return;
+    if (on) this.followers.add(callback); else this.followers.delete(callback);
+    this.work();
+    if (on) callback(this.data());
   }
 
   close() {
     super.close();
-    if (this.running) { this.running = false; this.stop(); }
+    this.work();
   }
 
   model() { return { style: this.style(), now: this.underglow.desk.now(), data: this.data() }; }
 
   /** What the page shows, sent when it changes. */
   publish() {
-    if (!this.win) return;
+    if (!this.running) return;
     const data = this.data();
     const text = JSON.stringify(data);
     if (text === this.lastData) return;
     this.lastData = text;
     this.send(`${this.part}-data`, data);
+    for (const callback of this.followers) callback(data);
   }
 
   /** Every few minutes, while someone is at the PC: `work` again after `ms`. */

@@ -19,6 +19,9 @@ test('the shortcut goes round all four corners, and mends an unknown one', () =>
   assert.equal(new Set(seen).size, 4);
   assert.equal(nextCorner(seen[3]), 'bottomRight');
   assert.equal(placeIn(area, 'nowhere', size).x, 4606);
+  assert.equal(nextCorner('topRight', true), 'notch');
+  assert.equal(nextCorner('notch', true), 'bottomRight');
+  assert.equal(nextCorner('notch'), 'bottomLeft');
 });
 test('how much of the player is behind windows', () => {
   const player = { x: 2000, y: 800, width: 1000, height: 600 };

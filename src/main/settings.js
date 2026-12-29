@@ -25,7 +25,18 @@ const APP_DEFAULTS = {
   wallpaper: { isOn: true, darkness: 0.5, videoIsOn: false, video: null },
   soundEffects: {},
   // The song's words in a corner, over the apps (main/cornerlyrics.js): `when` 'covered' (apps hide the player) or 'always'.
-  cornerLyrics: { isOn: true, corner: 'bottomRight', when: 'covered', size: 0.5, backdrop: true, useArtworkColor: true, showSong: true },
+  cornerLyrics: { isOn: true, corner: 'bottomRight', when: 'covered', size: 0.5, backdrop: true, useArtworkColor: true, showSong: true, controls: false },
+  // The notch (main/notch.js): `shape` 'notch' or 'pill', `openOn` 'hover' or 'click'; what it shows, and its tabs.
+  notch: {
+    isOn: true, shape: 'notch', size: 0.4, openOn: 'hover', hideInFullScreen: true, tellSongs: true, tellClaude: true, chatModel: 'sonnet',
+    weather: true, calendar: true, focus: true, shelf: true, notes: true, sound: true, claude: true,
+  },
+  // The bar along the top (main/topbar.js) and the dock (main/dock.js), `look` 'clear' or 'black'. Both wait while
+  // MyDockFinder runs. `behavior` 'stay' floats over the windows, 'smart' goes while one is under it, 'hide' whenever not used; `pins` and the launchpad's
+  // `favorites` [{ name, id | path }], pins
+  // null for those on Windows' taskbar.
+  bar: { isOn: false, look: 'clear', weather: true, tray: true, bluetooth: true, network: true, sound: true, search: true, seconds: false },
+  dock: { isOn: false, look: 'clear', size: 0.4, magnify: 0.6, behavior: 'stay', previews: true, launchpad: true, trash: true, hideTaskbar: true, pins: null, favorites: [] },
   clock: {
     isOn: true, size: 0.5, stretch: 0.55, weight: 0.3, tint: 0.45, useArtworkColor: true, showDate: true, locked: false,
     place: null,
@@ -56,7 +67,7 @@ const APP_DEFAULTS = {
 const WIDGETS_NEED_WIDTH = 4000;
 /** Underglow's own widgets, in the order the settings and the tray list them. */
 const WIDGETS = [['weather', 'Weather'], ['calendar', 'Calendar'], ['scores', 'Scores'], ['listening', 'Your listening'], ['visualizer', 'Visualizer'], ['system', 'System'], ['focus', 'Focus timer']];
-const NESTED = ['primary', 'secondary', 'desktop', 'playlist', 'general', 'energy', 'screenCare', 'tray', 'wallpaper', 'soundEffects', 'cornerLyrics', 'clock', 'news', ...WIDGETS.map(([part]) => part)];
+const NESTED = ['primary', 'secondary', 'desktop', 'playlist', 'general', 'energy', 'screenCare', 'tray', 'wallpaper', 'soundEffects', 'cornerLyrics', 'notch', 'bar', 'dock', 'clock', 'news', ...WIDGETS.map(([part]) => part)];
 // iBaila's own bookkeeping, and its paid packs' and license's: never taken from its settings.
 const NOT_TAKEN = new Set(['lyricalNews', 'stylishNews', 'welcomed', 'revision', 'lyricsSyncAsked']);
 

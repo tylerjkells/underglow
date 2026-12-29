@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const EVERY_MS = 3000;
+const EVERY_MS = Number(process.env.UNDERGLOW_DEV_MS) || 3000;
 
 const ACTIONS = {
   // Shown without taking the keyboard from whoever is at the PC.
@@ -32,6 +32,26 @@ const ACTIONS = {
     fs.writeFileSync(path.join(process.env.UNDERGLOW_DEV, 'care.json'), JSON.stringify({ away: care.away, lightOut: care.lightOut, light: underglow.style().isOn, offset: care.offset(),
       windows: Object.fromEntries(care.shown().map(([part, w]) => [part, [care.windows.get(w.win)?.told, w.win.getBounds().x, w.win.getBounds().y]])) }));
   },
+  // The bar and the dock beside what stands at the screen's edges.
+  aside: (underglow) => { underglow.bar.bounds = () => ({ x: 3000, y: 150, width: 1900, height: 28 }); underglow.dock.bounds = () => ({ x: 3000, y: 480, width: 1900, height: 420 }); underglow.bar.place(); underglow.dock.fit(); },
+  'dock-over': (underglow) => { underglow.dock.feelPointer = () => {}; underglow.dock.send('dock-over', { x: 950, y: 380 }); },
+  'dock-out': (underglow) => underglow.dock.send('dock-over', false),
+  'dock-tuck': (underglow) => { underglow.dock.send('dock-over', false); underglow.dock.setOut(false); },
+  // What the dock would do, written down instead of done; and how it stands.
+  'dock-dry': (underglow) => { const did = []; underglow.dock.act = (action, value) => { did.push([action, value?.key ?? value]); fs.writeFileSync(path.join(process.env.UNDERGLOW_DEV, 'dock-did.json'), JSON.stringify(did)); }; },
+  'dock-state': ({ dock }) => fs.writeFileSync(path.join(process.env.UNDERGLOW_DEV, 'dock-state.json'), JSON.stringify({ out: dock.out, isUnder: dock.isUnder, area: dock.underArea, shapes: dock.shapes })),
+  'open-marker': (underglow) => underglow.panels.open({ path: path.join(process.env.UNDERGLOW_DEV, 'marker.cmd') }),
+  // The launchpad off the screen, where it covers no one's work and stays as the focus moves on.
+  'launchpad-aside': ({ launchpad }) => { launchpad.open(); const { win } = launchpad; win.removeAllListeners('blur'); win.removeAllListeners('ready-to-show'); win.setBounds({ x: -9000, y: 100, width: 1800, height: 900 }); win.once('ready-to-show', () => win.showInactive()); },
+  'tray-aside': ({ trayMenu }) => { trayMenu.toggle(1000); const { win } = trayMenu; if (!win) return; win.removeAllListeners('blur'); win.removeAllListeners('ready-to-show'); win.setBounds({ ...win.getBounds(), x: -9000, y: 100 }); win.once('ready-to-show', () => win.showInactive()); },
+  // The notch's chat with a stand-in for Claude (<dir>/claude-fake.js), which costs nothing.
+  'chat-fake': ({ notch }) => { const { spawn } = require('child_process'); notch.chat.find = () => 'claude'; notch.chat.startProcess = (_program, _args, options) => spawn(process.execPath, [path.join(process.env.UNDERGLOW_DEV, 'claude-fake.js')], { ...options, env: { ...options.env, ELECTRON_RUN_AS_NODE: '1' } }); },
+  'chat-real': ({ notch }) => { const { ClaudeChat, findClaude } = require('./claudechat'); notch.chat.find = findClaude; notch.chat.startProcess = new ClaudeChat({ folder: '', model: () => '' }).startProcess; notch.chat.fresh(); },
+  'notch-aside': ({ notch }) => { notch.bounds = () => ({ x: -9000, y: 100, width: 821, height: 540 }); notch.fit(); notch.feelPointer = () => {}; },
+  launchpad: (underglow) => underglow.launchpad.toggle(),
+  'notch-open': (underglow) => { underglow.notch.typing = true; underglow.notch.setOpen(true); },   // held open, as if written in
+  'notch-close': (underglow) => { underglow.notch.typing = false; underglow.notch.setOpen(false); },
+  'notch-news': (underglow) => underglow.notch.send('notch-news', { kind: 'claude', state: 'done', title: 'Build the notch' }),
   'show-queue': (underglow) => underglow.playlist.show('queue'),
   'show-continue': (underglow) => underglow.playlist.show(null),
   // The queue told that its next song but one plays (the music itself untouched), and what its panel then shows.
@@ -232,7 +252,7 @@ function startDevHooks(underglow) {
   const windows = () => ({ desk: underglow.desk?.win, ...Object.fromEntries(underglow.widgets.map((w) => [w.part, w.win])),
     settings: underglow.settingsWin?.win, light: underglow.settingsWin?.pickers.light, lyrics: underglow.settingsWin?.pickers.lyrics,
     effects: underglow.effects?.win, videos: underglow.videos?.win, artist: underglow.artist?.win,
-    lyricsearch: underglow.lyricSearch?.win, chooser: underglow.chooser?.win, fileplayer: underglow.files?.win, cornerlyrics: underglow.cornerLyrics?.win, switcher: underglow.switcher?.win,
+    lyricsearch: underglow.lyricSearch?.win, chooser: underglow.chooser?.win, fileplayer: underglow.files?.win, cornerlyrics: underglow.cornerLyrics?.win, notch: underglow.notch?.win, bar: underglow.bar?.win, dock: underglow.dock?.win, launchpad: underglow.launchpad?.win, tray: underglow.trayMenu?.win, switcher: underglow.switcher?.win,
     curtain: [...(underglow.clearDesk?.curtains.values() || [])][0]?.win });
 
   setInterval(async () => {

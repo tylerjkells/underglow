@@ -1,0 +1,21 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; user-select: none; cursor: default; }
+body { background: rgba(8, 9, 14, 0.82); color: #fff; font: 13.5px/1.3 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; padding-top: 5vh; animation: come 0.18s ease-out; transition: opacity 0.15s ease-out, transform 0.15s ease-out; }
+@keyframes come { from { opacity: 0; transform: scale(1.03); } }
+body.leaving { opacity: 0; transform: scale(1.03); }
+#find { width: 300px; padding: 9px 16px; border-radius: 11px; border: 0; outline: none; background: rgba(255, 255, 255, 0.13); color: #fff; font: inherit; font-size: 15px; text-align: center; } #find::placeholder { color: rgba(255, 255, 255, 0.55); }
+#tabs { display: flex; gap: 2px; margin-top: 16px; padding: 3px; border-radius: 11px; background: rgba(255, 255, 255, 0.09); transition: opacity 0.15s; }
+#tabs button { border: 0; background: none; color: rgba(255, 255, 255, 0.68); font: inherit; padding: 6px 18px; border-radius: 8px; outline: none; transition: background-color 0.15s, color 0.15s; } #tabs button:hover { color: #fff; } #tabs button[aria-selected="true"] { background: rgba(255, 255, 255, 0.17); color: #fff; }
+.finding #tabs { opacity: 0.45; }
+#apps { width: min(1500px, 92vw); margin-top: 3vh; flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); grid-auto-rows: 138px; gap: 8px; align-content: start; padding-bottom: 50px; } #apps::-webkit-scrollbar { width: 0; }
+.app { border: 0; background: none; color: inherit; font: inherit; border-radius: 16px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 9px; outline: none; } .app:hover, .app.on { background: rgba(255, 255, 255, 0.12); } .app:active { background: rgba(255, 255, 255, 0.2); }
+.app img { width: 72px; height: 72px; object-fit: contain; pointer-events: none; } .app span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plated { background: #f4f4f6; border-radius: 23%; padding: 9px; }
+#apps.empty { display: flex; flex-direction: column; align-items: center; } #apps.empty .app { width: 140px; }
+.letter { width: 72px; height: 72px; border-radius: 18px; background: rgba(255, 255, 255, 0.13); display: grid; place-items: center; font: 300 32px/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+.app.moving { opacity: 0.35; }
+.app input { width: 100%; border: 0; outline: 1px solid rgba(255, 255, 255, 0.45); border-radius: 6px; background: rgba(255, 255, 255, 0.14); color: #fff; font: inherit; text-align: center; padding: 1px 4px; }
+.add { color: rgba(255, 255, 255, 0.68); } .add:hover { color: #fff; } .add i { width: 72px; height: 72px; border-radius: 18px; border: 1.5px dashed rgba(255, 255, 255, 0.32); display: grid; place-items: center; } .add svg { width: 30px; }
+.none b { font-weight: 600; font-size: 15px; color: #fff; line-height: 2; } .none { padding-top: 24px; line-height: 1.5; }
+.none { grid-column: 1 / -1; text-align: center; color: rgba(255, 255, 255, 0.6); }
+@media (prefers-reduced-motion: reduce) { body { animation: none; } body.leaving { transform: none; } }

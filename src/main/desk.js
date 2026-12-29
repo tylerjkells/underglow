@@ -290,6 +290,7 @@ class Desk {
     this.send('now', now);
     for (const widget of this.underglow.widgets || []) widget.send('now', now);
     this.underglow.cornerLyrics?.send('now', now);
+    this.underglow.notch?.send('now', now);
   }
 
   // ---- the artist's albums -------------------------------------------------------------------------------------------

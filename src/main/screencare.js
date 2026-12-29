@@ -14,7 +14,7 @@ const DIMMED = 0.65;
 const NEAR_PX = 60;
 const LIT_MS = 60000;                  // lit this long after the pointer was near
 const LIGHT_OUT_MS = 5 * 60 * 1000;    // the edge light, after the music stopped
-const WITH_MUSIC = new Set(['desktop', 'playlist', 'visualizer']);
+const WITH_MUSIC = new Set(['desktop', 'playlist', 'visualizer', 'notch']);
 
 /** How bright a window is to be, 0 to 1. */
 function brightnessOf({ part, dim, away, playing, lit }) {
@@ -47,13 +47,16 @@ class ScreenCare {
   room() { return this.settings().isOn ? { x: ACROSS, y: DOWN } : { x: 0, y: 0 }; }
 
   shown() {
-    const { desk, widgets } = this.underglow;
-    return [['desktop', desk], ...widgets.map((w) => [w.part, w])].filter(([, w]) => w.win && !w.win.isDestroyed());
+    const { desk, notch, bar, dock, widgets } = this.underglow;
+    return [['desktop', desk], ['notch', notch || {}], ['bar', bar || {}], ['dock', dock || {}], ...widgets.map((w) => [w.part, w])].filter(([, w]) => w.win && !w.win.isDestroyed());
   }
 
   /** Switched on or off, or a step on: every window to where it stands now. */
   move() {
-    const { desk, widgets, cornerLyrics } = this.underglow;
+    const { desk, widgets, cornerLyrics, notch, bar, dock } = this.underglow;
+    notch?.fit();
+    dock?.fit();
+    bar?.drift();
     if (desk.win) desk.fitWindow();
     for (const w of widgets) if (w.win) w.placeAt(w.win.getBounds());
     if (cornerLyrics?.win) cornerLyrics.fit();
@@ -71,6 +74,7 @@ class ScreenCare {
     if (playing) this.stoppedAt = null; else this.stoppedAt ??= now;
     const wasAway = this.away;
     this.away = Boolean(isOn && away > 0 && this.idle() >= away * 60);
+    if (wasAway !== this.away) this.underglow.notch?.update();
     const isBack = wasAway && !this.away;   // all lit for a while, not only what the pointer is near
     const lightOut = Boolean(isOn && !playing && (this.away || now - this.stoppedAt > LIGHT_OUT_MS));
     if (lightOut !== this.lightOut) { this.lightOut = lightOut; this.underglow.relight(); }

@@ -12,8 +12,21 @@ what was left out.
   ring) and **Dot Matrix** (a sign of little lamps).
 - **Playlist panel**: "Continue Playing", a mix of the playing artist and the artists featured on the song. It can
   also show the **Queue** (what Spotify plays next) or a folder of your own songs.
+- **Notch**: a black shape at the top middle of the screen with the song's cover and beat, a running timer, and Claude
+  Code at work. Point at it and it opens: a player with volume, the weather, your next event and the focus timer; a
+  **shelf** to drop files on and drag them out of; **notes** and to-dos; **sound** outputs and each app's volume; and
+  your **Claude Code** sessions with their step and progress, a chat with Claude right there (through your own Claude Code and plan), with a word when one finishes or needs you (read from the files Claude Code keeps on
+  this PC, sent nowhere).
+- **Top bar** (off to begin with): the PC's menu, the app in front and its windows; weather, the system tray's icons, Bluetooth, network,
+  sound (scroll on it), search, quick settings and the clock.
+- **Dock** (off to begin with): your apps, growing under the pointer, with window previews, a **Launchpad**
+  and the Trash. The launchpad opens on your favorites (apps, games, files or folders from any drive), with every
+  installed app and a search beside them. Drag to reorder, drag up to remove, drop files on it to add them. It floats over your
+  windows and can stay, make way for them, or hide when not used. It puts Windows' taskbar away and
+  gives it back when it's turned off or Underglow quits. The bar and the dock wait while MyDockFinder runs.
 - **Lyrics over apps**: the line being sung, word by word, in a corner over your apps, with the next line under it.
-  The song, artist and album stand with it. Clicks go through it and it fades from under the pointer. **Ctrl+Alt+L** moves it to the next corner.
+  The song, artist and album stand with it. Clicks go through it and it fades from under the pointer.
+  It can stand under the notch instead, or have play and skip buttons of its own. **Ctrl+Alt+L** moves it to the next corner.
 - **Screen care (OLED)**: everything drifts slowly about its place, what stands still dims until the mouse is near, and
   it all fades out while you're away.
 - **Playlist switcher**: **Ctrl+Alt+P** opens your Spotify playlists over any app. Type to find one, Enter plays it.
