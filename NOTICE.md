@@ -10,11 +10,11 @@ it "Underglow", and make the edits listed under each one.
 
 | Where | What | Changed |
 |---|---|---|
-| `src/light/` (not `package.json`) | the edge light: pages, engine, shaders, audio meter, tray-icon drawing | — |
-| `src/desktop/` | the glass desktop player, its lyrics, search and lists | — |
-| `src/panel/`, `src/clock/` | the playlist panel and the desktop clock | — |
+| `src/light/` (not `package.json`) | the edge light: pages, engine, shaders, audio meter, tray-icon drawing | The audio meter also tells the notch how loud the music is |
+| `src/desktop/` | the glass desktop player, its lyrics, search and lists | The volume slider acts while it's dragged. Underglow's own designs and lyric styles are added (below) |
+| `src/panel/`, `src/clock/` | the playlist panel and the desktop clock | Both tell where they were grabbed, for dragging. The panel moves its rows up as the queue moves on |
 | `src/wallpaper/`, `src/videos/` | the live wallpaper and "Your Videos" | — |
-| `src/settings/` | the settings window | Underglow's name. The browser-extension row and "Check for Updates" are taken out. A Design row picks the player's design |
+| `src/settings/` | the settings window | Underglow's name. The browser-extension row and "Check for Updates" are taken out. A Design row picks the player's design, and Underglow's own parts have their pages |
 | `src/lightpicker/`, `src/lyricpicker/` | the look pickers | Only the free lyric looks and Underglow's own are offered |
 | `src/effects/` | the sound-effects panel | — |
 | `src/artist/` | the artist page | — |
@@ -24,8 +24,8 @@ it "Underglow", and make the edits listed under each one.
 | `src/curtain/` | Clear the Desk's curtain | The inline script moved to `curtain.js` |
 | `src/stickermaker/`, `src/shared/` | the sticker cutter and shared page code | — |
 | `src/i18n/` | the translations (9 languages) | — |
-| `src/helpers/smtc.ps1` | reads what Windows says is playing | — |
-| `src/helpers/spotify-agent.ps1` | presses Play in the Spotify app (UI Automation) | Also loads Underglow's own `spotify-library.ps1` |
+| `src/helpers/smtc.ps1` | reads what Windows says is playing | A maximized window no longer counts as full screen while the taskbar is away |
+| `src/helpers/spotify-agent.ps1` | presses Play in the Spotify app (UI Automation) | Also loads Underglow's own `spotify-library.ps1`. The app-volume part is taken out: Underglow's own `volume.ps1` does that |
 | `src/helpers/loopback.ps1` | hears one app's sound (Windows process loopback) | — |
 | `src/helpers/effects.ps1` | the sound effects (an audio-processing object on the music app) | Its "turned down" marker lives in `%APPDATA%\Underglow` |
 | `src/helpers/desktop-layer.ps1` | puts the wallpaper behind the desktop icons | — |
@@ -38,7 +38,7 @@ it "Underglow", and make the edits listed under each one.
 ## Underglow's own
 
 Everything in `src/main/` is new, and so are `src/helpers/run.ps1`, `src/helpers/spotify-library.ps1` (reads and plays
-the user's playlists), `src/stickers/`, `src/cornerlyrics/` (lyrics over apps) and `src/switcher/` (the playlist switcher).
+the user's playlists), `src/helpers/volume.ps1`, `src/helpers/shell.ps1`, `src/helpers/tray.ps1`, `src/stickers/`, `src/cornerlyrics/` (lyrics over apps) and `src/switcher/` (the playlist switcher).
 
 Underglow also has its own player designs and lyric styles. They were written for Underglow from scratch, on the same page API
 as the free Albums player and the free lyric styles. No code, artwork, names or ideas were taken from the paid packs,
@@ -68,10 +68,16 @@ Underglow also gets its data in its own ways:
 - **Your Listening, System, Visualizer and Focus Timer**: nothing from the web. Your listening is counted by Underglow
   and kept in `listening.json`; the PC's load comes from Windows itself.
 
-None of these need an account or key. Each is sent only what it is looking for (a song, album or artist name, a
+None of the sources above need an account or key. Each is sent only what it is looking for (a song, album or artist name, a
 headlines topic, a city's place, a team), with Underglow's own user-agent. The headlines' words are shown as plain text,
 and only their links to web pages are opened. A calendar's private link lets anyone who has it see that calendar:
 Underglow keeps it only in `settings.json` and never writes it to its log (only the server's name).
+
+The notch, top bar, dock, launchpad and tray menu (`src/notch/`, `src/bar/`, `src/dock/`, `src/launchpad/`, `src/tray/`) are
+Underglow's own too. NotchNook and MyDockFinder gave the idea of a notch and a dock on Windows; none of their code or artwork was used.
+
+- **Claude**: sessions are read from the files Claude Code keeps on the PC. The notch's chat runs the user's own, unmodified Claude
+  Code on their own plan, so what is typed there goes to Anthropic. It needs that sign-in; Underglow never sees it.
 
 ## Left out on purpose
 

@@ -47,6 +47,19 @@ const ACTIONS = {
   // The notch's chat with a stand-in for Claude (<dir>/claude-fake.js), which costs nothing.
   'chat-fake': ({ notch }) => { const { spawn } = require('child_process'); notch.chat.find = () => 'claude'; notch.chat.startProcess = (_program, _args, options) => spawn(process.execPath, [path.join(process.env.UNDERGLOW_DEV, 'claude-fake.js')], { ...options, env: { ...options.env, ELECTRON_RUN_AS_NODE: '1' } }); },
   'chat-real': ({ notch }) => { const { ClaudeChat, findClaude } = require('./claudechat'); notch.chat.find = findClaude; notch.chat.startProcess = new ClaudeChat({ folder: '', model: () => '' }).startProcess; notch.chat.fresh(); },
+  // For the README's pictures: a made-up song (<dir>/song.json) and sessions (<dir>/sessions.json), nothing of the user's.
+  pictures: ({ nowPlaying, notch, desk, ownWidgets }) => {
+    const told = (name) => JSON.parse(fs.readFileSync(path.join(process.env.UNDERGLOW_DEV, name), 'utf8'));
+    nowPlaying.stop();
+    nowPlaying.command = () => {};
+    nowPlaying.read(JSON.stringify(told('song.json')));
+    notch.claude.stop();
+    notch.claude.list = told('sessions.json');
+    notch.claude.start = () => {};
+    notch.claude.folders = () => [];
+    notch.publish();
+    for (const [i, win] of [desk?.win, ...ownWidgets.map((w) => w.win)].entries()) if (win) win.setPosition(-9000, 900 + i * 40);
+  },
   'notch-aside': ({ notch }) => { notch.bounds = () => ({ x: -9000, y: 100, width: 821, height: 540 }); notch.fit(); notch.feelPointer = () => {}; },
   launchpad: (underglow) => underglow.launchpad.toggle(),
   'notch-open': (underglow) => { underglow.notch.typing = true; underglow.notch.setOpen(true); },   // held open, as if written in
