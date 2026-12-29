@@ -47,6 +47,13 @@ const ACTIONS = {
   // The notch's chat with a stand-in for Claude (<dir>/claude-fake.js), which costs nothing.
   'chat-fake': ({ notch }) => { const { spawn } = require('child_process'); notch.chat.find = () => 'claude'; notch.chat.startProcess = (_program, _args, options) => spawn(process.execPath, [path.join(process.env.UNDERGLOW_DEV, 'claude-fake.js')], { ...options, env: { ...options.env, ELECTRON_RUN_AS_NODE: '1' } }); },
   'chat-real': ({ notch }) => { const { ClaudeChat, findClaude } = require('./claudechat'); notch.chat.find = findClaude; notch.chat.startProcess = new ClaudeChat({ folder: '', model: () => '' }).startProcess; notch.chat.fresh(); },
+  // Everything the panels show, off the screen; and closing while there's still much to say.
+  'all-aside': ({ settings, bar, dock, notch }) => {
+    bar.bounds = () => ({ x: -9000, y: 0, width: 1900, height: 39 }); dock.bounds = () => ({ x: -9000, y: 700, width: 1900, height: 420 }); notch.bounds = () => ({ x: -9000, y: 100, width: 821, height: 540 });
+    settings.set({ bar: { isOn: true }, dock: { isOn: true }, notch: { isOn: true } });
+  },
+  quit: () => require('electron').app.quit(),
+  'quit-busy': ({ dock, notch, shell }) => { setInterval(() => { dock.last = ''; dock.publish(); notch.send('notch-lyrics', false); shell.helper.write('{"do":"none"}'); }, 1); require('electron').app.quit(); },
   // The real look and the real update, as the buttons do them.
   'update-check': ({ updates }) => updates.check(true),
   'update-go': ({ updates }) => updates.get(),

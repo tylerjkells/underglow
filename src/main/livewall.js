@@ -6,7 +6,7 @@
 // process, which the player's hover and animations can't hold back. This side decides what they show and tells it.
 const path = require('path');
 const net = require('net');
-const readline = require('readline');
+const { readLines, writeLine } = require('./lines');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
 const { app, ipcMain, powerMonitor, screen } = require('electron');
@@ -197,9 +197,8 @@ class LiveWall {
     const host = this.host = { child: null, server: null, socket: null, queue: [], startedAt: Date.now() };
     host.server = net.createServer((socket) => {
       if (host.socket || this.host !== host) { socket.destroy(); return; }
-      socket.on('error', () => {});
       let trusted = false;
-      readline.createInterface({ input: socket }).on('line', (line) => {
+      readLines(socket, (line) => {
         let message;
         try { message = JSON.parse(line); } catch { return; }
         if (!trusted) {
@@ -208,7 +207,7 @@ class LiveWall {
           trusted = true;
           host.socket = socket;
           host.server.close();   // no one else may connect
-          for (const queued of host.queue) socket.write(queued);
+          for (const queued of host.queue) writeLine(socket, queued);
           host.queue = [];
           return;
         }
@@ -254,8 +253,8 @@ class LiveWall {
       this.shown = text;
     }
     if (message.type === 'config') this.shown = '';
-    const line = `${JSON.stringify(message)}\n`;
-    if (host.socket) { try { host.socket.write(line); } catch { /* ended: its exit restarts it */ } return; }
+    const line = JSON.stringify(message);
+    if (host.socket) { writeLine(host.socket, line); return; }   // ended: its exit restarts it
     if (message.type === 'config') host.queue.unshift(line);
     else if (message.type === 'show') host.queue = [...host.queue.filter((q) => !q.startsWith('{"type":"show"')), line];
     else host.queue.push(line);

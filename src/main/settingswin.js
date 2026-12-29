@@ -149,6 +149,7 @@ class SettingsWindow {
       openAtLogin: startsWithWindows(),
       licensed: false,
       update: underglow.updates.state,
+      otherDock: Boolean(underglow.shell?.isBlocked),
       extension: [],
     }));
     ipcMain.on('settings-close', (event) => { if (fromSettings(event)) this.close(true); });

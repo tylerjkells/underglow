@@ -118,6 +118,7 @@ const underglow = {
   keepDown: (handles) => keepDown(handles),
 };
 let audioWindow = null;
+let isClosing = false;
 let hearWindows = false;   // Chromium's capture failed or heard nothing here: the audio page hears Windows directly
 
 if (!app.requestSingleInstanceLock()) {
@@ -130,6 +131,10 @@ if (!app.requestSingleInstanceLock()) {
 app.on('window-all-closed', () => {});
 app.on('before-quit', (event) => {
   if (underglow.effects?.holdQuit(event)) return;   // the music app turned back up first: the quit comes again then
+  // Whatever goes wrong from here on is for the log: a dialog would hold up the close, and an update waiting for it.
+  if (!isClosing) process.on('uncaughtException', (error) => console.warn('[closing]', error.stack));
+  isClosing = true;
+  Helper.closing();
   underglow.updates?.stop(); underglow.player?.stop(); underglow.volume?.stop(); underglow.livewall?.destroy(); for (const widget of underglow.widgets) widget.close(); underglow.cornerLyrics?.close(); underglow.notch?.close(); underglow.trayMenu?.stop(); underglow.shell?.stop(); underglow.panels?.stop(); underglow.desk?.close(); underglow.nowPlaying?.stop(); underglow.lights?.destroy(); });
 
 /** Newer versions (updates.js), offered in the notch, or by Windows' own notice while the notch is off. */

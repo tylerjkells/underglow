@@ -20,7 +20,7 @@
 //   { type: 'answer', seq, value }, { type: 'log', text }
 const path = require('path');
 const net = require('net');
-const readline = require('readline');
+const { readLines, writeLine } = require('./lines');
 const { spawn } = require('child_process');
 const { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, protocol, shell } = require('electron');
 const files = require('./files');
@@ -42,7 +42,7 @@ let link = null, config = null, seq = 0;
 const windows = new Map();   // id → { win, wanted }
 const asked = new Map();     // seq → resolve
 
-const say = (message) => { try { link?.write(`${JSON.stringify(message)}\n`); } catch { /* Underglow gone: the pipe's close ends this */ } };
+const say = (message) => writeLine(link, JSON.stringify(message));   // Underglow gone: the pipe's close ends this
 const idOf = (contents) => [...windows].find(([, e]) => !e.win.isDestroyed() && e.win.webContents === contents)?.[0];
 
 function serve(request) {
@@ -133,5 +133,5 @@ app.whenReady().then(() => {
   link.on('connect', () => say({ type: 'hello', token }));
   link.on('error', () => app.quit());
   link.on('close', () => app.quit());
-  readline.createInterface({ input: link }).on('line', (line) => { hear(line).catch((error) => say({ type: 'log', text: `[panels] ${error.message}` })); });
+  readLines(link, (line) => { hear(line).catch((error) => say({ type: 'log', text: `[panels] ${error.message}` })); });
 });

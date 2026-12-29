@@ -23,7 +23,7 @@ New here? Start with [the front page](../README.md): it covers installing and th
   and the Trash. The launchpad opens on your favorites (apps, games, files or folders from any drive), with every
   installed app and a search beside them. Drag to reorder, drag up to remove, drop files on it to add them. It floats over your
   windows and can stay, make way for them, or hide when not used. It puts Windows' taskbar away and
-  gives it back when it's turned off or Underglow quits. The bar and the dock wait while MyDockFinder runs.
+  gives it back when it's turned off or Underglow quits.
 - **Lyrics over apps**: the line being sung, word by word, in a corner over your apps, with the next line under it.
   The song, artist and album stand with it. Clicks go through it and it fades from under the pointer.
   It can stand under the notch instead, or have play and skip buttons of its own. **Ctrl+Alt+L** moves it to the next corner.
@@ -87,8 +87,7 @@ New here? Start with [the front page](../README.md): it covers installing and th
 Everything is in the Settings window: the player's design is under Desktop → Desktop Player → Design, the
 lyric style under Lyrics → Style, the headlines' sources, topics and muted words under Headlines, and the widgets (your city, calendars and teams)
 under Widgets. They're saved in `%APPDATA%\Underglow\settings.json`, and the tray's **Edit
-settings file…** opens it; changes are picked up when you save. On its first run Underglow copies your settings from
-iBaila.
+settings file…** opens it; changes are picked up when you save.
 
 Other files in `%APPDATA%\Underglow`:
 

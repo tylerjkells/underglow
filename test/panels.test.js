@@ -64,3 +64,15 @@ test('its process gone: the windows are closed, what waited is let go, and they 
   t.mock.timers.tick(1000);
   assert.strictEqual(lost(), 1);
 });
+
+test('while Underglow closes, its panels are told nothing more, and no question is left waiting', async () => {
+  const { panels, win, written } = made();
+  const asked = panels.ask({ type: 'menu' });
+  const before = written.length;
+  panels.stop();
+  win.webContents.send('dock-model', {});
+  win.setBounds({ x: 0, y: 0, width: 1, height: 1 });
+  assert.strictEqual(written.length, before);
+  assert.strictEqual(await asked, null);
+  assert.strictEqual(await panels.ask({ type: 'menu' }), null);
+});

@@ -3,10 +3,10 @@
 // ipcMain as any page's do, from the panel's webContents, and their questions are answered by handle().
 const crypto = require('crypto');
 const net = require('net');
-const readline = require('readline');
 const { spawn } = require('child_process');
 const { EventEmitter } = require('events');
 const { app, ipcMain, shell } = require('electron');
+const { readLines, writeLine } = require('./lines');
 
 const QUICK_MS = 10000;
 const RESTART_MS = 1000;
@@ -83,7 +83,7 @@ class Panels {
 
   ask(message) {
     return new Promise((resolve) => {
-      if (!this.host) { resolve(null); return; }
+      if (!this.host || this.isOver) { resolve(null); return; }
       const seq = ++this.seq;
       this.waiting.set(seq, resolve);
       this.tell({ ...message, seq });
@@ -92,9 +92,9 @@ class Panels {
 
   tell(message) {
     const { host } = this;
-    if (!host) return;
-    const line = `${JSON.stringify(message)}\n`;
-    if (host.socket) { try { host.socket.write(line); } catch { /* ended: its exit is seen to */ } } else host.queue.push(line);
+    if (!host || this.isOver) return;
+    const line = JSON.stringify(message);
+    if (host.socket) writeLine(host.socket, line); else host.queue.push(line);
   }
 
   start() {
@@ -105,9 +105,8 @@ class Panels {
     this.tell({ type: 'config', src: this.src, preload: this.preload, i18n: this.i18n() });
     host.server = net.createServer((socket) => {
       if (host.socket || this.host !== host) { socket.destroy(); return; }
-      socket.on('error', () => {});
       let trusted = false;
-      readline.createInterface({ input: socket }).on('line', (line) => {
+      readLines(socket, (line) => {
         let message;
         try { message = JSON.parse(line); } catch { return; }
         if (trusted) { this.heard(message); return; }
@@ -116,7 +115,7 @@ class Panels {
         trusted = true;
         host.socket = socket;
         host.server.close();   // no one else may connect
-        for (const queued of host.queue) socket.write(queued);
+        for (const queued of host.queue) writeLine(socket, queued);
         host.queue = [];
       });
     });
@@ -163,6 +162,8 @@ class Panels {
   stop() {
     this.isOver = true;
     const { host } = this;
+    for (const resolve of this.waiting.values()) resolve(null);
+    this.waiting.clear();
     if (!host) return;
     if (host.socket) host.socket.end(); else host.child?.kill();
   }

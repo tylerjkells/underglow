@@ -12,7 +12,7 @@
 //   { type: 'log', text }   and { type: 'evaled', id, answer }
 const path = require('path');
 const net = require('net');
-const readline = require('readline');
+const { readLines, writeLine } = require('./lines');
 const { execFile } = require('child_process');
 const { app, BrowserWindow, ipcMain, protocol } = require('electron');
 const files = require('./files');
@@ -40,7 +40,7 @@ let config = null;
 let states = {};
 const windows = new Map();   // display id → { win, display, loaded, placed, fallback }
 
-const say = (message) => { try { link?.write(`${JSON.stringify(message)}\n`); } catch { /* Underglow gone: the pipe's close ends this */ } };
+const say = (message) => writeLine(link, JSON.stringify(message));   // Underglow gone: the pipe's close ends this
 const log = (...parts) => say({ type: 'log', text: parts.join(' ') });
 
 /** ibaila://app/... : the wallpaper page's own files, the clips and the user's videos, and the Windows wallpaper. */
@@ -161,5 +161,5 @@ app.whenReady().then(() => {
   link.on('connect', () => say({ type: 'hello', token }));
   link.on('error', () => app.quit());
   link.on('close', () => app.quit());
-  readline.createInterface({ input: link }).on('line', hear);
+  readLines(link, hear);
 });

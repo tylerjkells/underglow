@@ -62,10 +62,8 @@ part in Underglow.
 
 ## If something's off
 
-- **The top bar or dock won't show.** They wait while MyDockFinder is running. Quit it first.
 - **The Windows taskbar is gone.** The dock put it away. Turn the dock off in Settings, or quit Underglow, and it comes back. If the PC
   lost power while the dock was on, start Underglow again and turn the dock off.
-- **You see two of everything.** iBaila is running too. Quit it.
 - **The wrong app's music shows.** Pick where you listen with the source button on the player.
 - **Playlists or the queue are empty.** They come from the Spotify app, which has to be installed and in English.
 - **The lyrics are wrong or missing.** Open the player's lyrics menu, choose **Search for Lyrics** and pick the right ones.

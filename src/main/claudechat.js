@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const readline = require('readline');
+const { openChild, writeLine } = require('./lines');
 const { spawn } = require('child_process');
 const { EventEmitter } = require('events');
 
@@ -54,7 +54,7 @@ class ClaudeChat extends EventEmitter {
     if (this.child && this.asked !== this.modelNow()) this.end();   // another was chosen: it goes on with the same conversation
     if (!this.child && !this.begin()) return;
     clearTimeout(this.idle);
-    this.child.stdin.write(`${JSON.stringify({ type: 'user', message: { role: 'user', content: text } })}\n`);
+    writeLine(this.child.stdin, JSON.stringify({ type: 'user', message: { role: 'user', content: text } }));
   }
 
   modelNow() { return MODELS.includes(this.model()) ? this.model() : 'sonnet'; }
@@ -69,10 +69,9 @@ class ClaudeChat extends EventEmitter {
       '--safe-mode', '--strict-mcp-config', '--tools', TOOLS, '--allowed-tools', TOOLS, '--model', model,
       '--system-prompt', `${PROMPT} Today is ${new Date().toDateString()}.`, this.isKnown ? '--resume' : '--session-id', this.id,
     ], { cwd: this.folder, windowsHide: true });
-    readline.createInterface({ input: child.stdout }).on('line', (line) => { if (this.child === child) { let m; try { m = JSON.parse(line); } catch { return; } this.heard(m); } });
+    openChild(child, (line) => { if (this.child === child) { let m; try { m = JSON.parse(line); } catch { return; } this.heard(m); } });
     let said = '';
     child.stderr.on('data', (data) => { said = `${said}${data}`.slice(-2000); });
-    child.stdin.on('error', () => {});
     child.on('error', () => { if (this.child === child) { this.child = null; this.fail('failed'); } });
     child.on('exit', () => { if (this.child !== child) return; this.child = null; if (GONE.test(said)) this.isKnown = false; if (this.busy) this.fail(SIGNED_OUT.test(said) ? 'signin' : 'failed'); });
     return true;

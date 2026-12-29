@@ -14,6 +14,8 @@ const escape = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&
 
 let style = null;
 let hello = null;
+/** Said only while another dock app keeps the bar and the dock waiting (main/shell.js isBlocked). */
+const waiting = () => (hello?.otherDock ? ' <b>Another dock app is running, so this waits until you quit that one.</b>' : '');
 let newsCatalog = null;   // the headlines' sources (main/newsfeeds.js): [{ id, name, group }]
 let groupWanted = null;   // a group the app asked to open before the panel was built
 let cityResults = [];     // the weather's cities found for what the user typed
@@ -138,11 +140,11 @@ function groups() {
       ${segments('Claude in the notch', 'notch.chatModel', [['haiku', 'Quickest'], ['sonnet', 'Balanced'], ['opus', 'Smartest']])}
       <p class="note">What you ask in the notch goes to Claude through your own Claude Code, with its sign-in and limits. Claude Code is made by Anthropic; Underglow isn’t. Your sessions’ state is only read from the files Claude Code keeps on this PC.</p>`)],
     ['bar', 'Top bar', block('Top bar', 'bar.isOn', `
-      <p class="note">Your PC’s menu, the app in front, and the clock, sound and network. While MyDockFinder runs it waits; quit MyDockFinder and it takes its place.</p>
+      <p class="note">Your PC’s menu, the app in front, and the clock, sound and network.${waiting()}</p>
       ${segments('Look', 'bar.look', [['clear', 'See-through'], ['black', 'Black']])}
       ${toggleRow('Weather', 'bar.weather')}${toggleRow('Tray icons', 'bar.tray')}${toggleRow('Bluetooth', 'bar.bluetooth')}${toggleRow('Network', 'bar.network')}${toggleRow('Sound (scroll on it for volume)', 'bar.sound')}${toggleRow('Search', 'bar.search')}${toggleRow('Seconds in the clock', 'bar.seconds')}`)],
     ['dock', 'Dock', block('Dock', 'dock.isOn', `
-      <p class="note">Your apps at the bottom of the screen. Drag to reorder, drag up to remove, drop a file or folder to add it. While MyDockFinder runs it waits; quit MyDockFinder and it takes its place.</p>
+      <p class="note">Your apps at the bottom of the screen. Drag to reorder, drag up to remove, drop a file or folder to add it.${waiting()}</p>
       ${segments('Look', 'dock.look', [['clear', 'See-through'], ['black', 'Black']])}
       ${slider(t('Size'), 'dock.size')}
       ${slider('Grow under the pointer', 'dock.magnify')}

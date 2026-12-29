@@ -2,10 +2,15 @@
 // carries a `seq` and its answer echoes it. Started on the first question; a helper that ends is started again on the
 // next one.
 const { spawn } = require('child_process');
-const readline = require('readline');
 const { EventEmitter } = require('events');
+const { openChild, writeLine } = require('./lines');
+
+let isClosing = false;
 
 class Helper extends EventEmitter {
+  /** Underglow closes: none is started any more, whatever still asks. */
+  static closing() { isClosing = true; }
+
   constructor(name, script, args = []) {
     super();
     this.name = name;
@@ -17,16 +22,16 @@ class Helper extends EventEmitter {
   }
 
   start() {
-    if (this.child) return;
+    if (this.child || isClosing) return;
     const child = this.child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', this.script, ...this.args], {
       windowsHide: true,
     });
-    readline.createInterface({ input: child.stdout }).on('line', (text) => {
+    openChild(child, (text) => {
       let line;
       try { line = JSON.parse(text); } catch { return; }
       const waiter = line.seq != null && this.waiting.get(line.seq);
       if (waiter) { this.waiting.delete(line.seq); clearTimeout(waiter.timer); waiter.resolve(line); return; }
-      this.emit('line', line);
+      if (this.child === child) this.emit('line', line);   // told to stop: its last answers count, its news don't
     });
     child.stderr.on('data', (data) => console.warn(`[${this.name}]`, String(data).trim()));
     child.on('exit', (code) => {
@@ -39,6 +44,7 @@ class Helper extends EventEmitter {
   /** Sends a command and waits for its answer, at most `timeoutMs`. Never rejects: a failure is an answer too. */
   ask(command, timeoutMs = 15000) {
     this.start();
+    if (!this.child) return Promise.resolve({ ok: false, error: 'closing' });
     const seq = ++this.seq;
     return new Promise((resolve) => {
       const timer = setTimeout(() => { this.waiting.delete(seq); resolve({ ok: false, error: 'timed out' }); }, timeoutMs);
@@ -49,7 +55,7 @@ class Helper extends EventEmitter {
 
   write(text) {
     this.start();
-    if (this.child?.stdin.writable) this.child.stdin.write(`${text}\n`);
+    writeLine(this.child?.stdin, text);
   }
 
   stop() {

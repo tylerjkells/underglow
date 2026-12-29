@@ -2,7 +2,7 @@
 // prints one JSON line whenever something changes, and the artwork once per song. Events: 'playing' (bool),
 // 'song' ({ title, artist }), 'artwork' (a data: URL, or null).
 const { spawn } = require('child_process');
-const readline = require('readline');
+const { openChild, writeLine } = require('./lines');
 const { EventEmitter } = require('events');
 
 // A new song's artwork can come a moment after its title; until then the old colors stay, then they go.
@@ -29,7 +29,7 @@ class NowPlaying extends EventEmitter {
       windowsHide: true,
     });
     this.child = child;
-    readline.createInterface({ input: child.stdout }).on('line', (text) => this.read(text));
+    openChild(child, (text) => { if (this.child === child) this.read(text); });
     child.stderr.on('data', (data) => console.warn('[now playing]', String(data).trim()));
     child.on('exit', (code) => {
       if (this.child === child) this.child = null;
@@ -107,7 +107,7 @@ class NowPlaying extends EventEmitter {
   command(text) {
     if (text.startsWith('prefer')) this.preferLine = text;
     if (this.owner?.holding && this.owner.command(text)) return;
-    if (this.child?.stdin.writable) this.child.stdin.write(`${text}\n`);
+    writeLine(this.child?.stdin, text);
   }
 
   stop() {
