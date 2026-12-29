@@ -485,7 +485,19 @@ namespace IBailaFx {
         }
         static void Check(int hr, string step) { if (hr < 0) throw new Refused(step, hr); }
 
+        // Underglow: the thread the sound goes through is known to Windows as a sound's (MMCSS), as the players' own are, so a
+        // program that fills the processor can't hold it back: the speakers have 50 ms, and ran dry, a skip each time.
+        [DllImport("avrt.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern IntPtr AvSetMmThreadCharacteristicsW(string task, ref uint index);
+        [DllImport("avrt.dll")] static extern bool AvRevertMmThreadCharacteristics(IntPtr task);
+
         void Run() {
+            uint index = 0; IntPtr task = IntPtr.Zero;
+            try { task = AvSetMmThreadCharacteristicsW("Pro Audio", ref index); } catch (Exception) { }
+            if (task == IntPtr.Zero) Thread.CurrentThread.Priority = ThreadPriority.Highest;
+            try { Work(); } finally { if (task != IntPtr.Zero) AvRevertMmThreadCharacteristics(task); }
+        }
+
+        void Work() {
             while (wanted) {
                 string step = "find";
                 try { Listen(ref step); }
@@ -789,6 +801,8 @@ namespace IBailaFx {
     }
 }
 '@
+# Its other threads (the memory's clearing up) keep the sound's waiting too.
+try { [Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'High' } catch { }
 $effects = New-Object IBailaFx.Effects($IBailaOut, (Join-Path $env:APPDATA 'Underglow\effects-down.txt'))
 while ($null -ne ($line = $IBailaIn.ReadLine())) {
     if ($line.StartsWith('on ')) {
