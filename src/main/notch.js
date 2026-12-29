@@ -59,7 +59,7 @@ class Notch {
     this.followers = Object.fromEntries(['weather', 'calendar', 'focus'].map((part) => [part, (data) => { this.data[part] = data; this.publish(); }]));
 
     const mine = (event) => this.win && event.sender === this.win.webContents;
-    underglow.panels.handle('notch-hello', (event) => (mine(event) ? { model: this.model(), now: underglow.desk.now(), lyrics: this.lyrics, chat: this.chat.state() } : null));
+    underglow.panels.handle('notch-hello', (event) => (mine(event) ? { model: this.model(), now: underglow.desk.now(), lyrics: this.lyrics, chat: this.chat.state(), update: this.underglow.updates?.prompt ?? null } : null));
     ipcMain.on('notch-shape', (event, shape) => { if (mine(event)) this.shape = shape; });
     ipcMain.on('notch-keys', (event, on) => { if (mine(event)) this.keys(Boolean(on)); });
     ipcMain.on('notch-do', (event, action, value) => { if (mine(event)) this.act(action, value); });
@@ -256,6 +256,9 @@ class Notch {
       case 'output': helper.ask({ do: 'output', id: String(value) }, 4000).then(() => this.hearSound()); break;
       case 'focus': underglow.ownWidgets.find((w) => w.part === 'focus').act(['toggle', 'skip', 'reset'].includes(value) ? value : ''); break;
       case 'settings': underglow.openSettings?.('notch'); break;
+      case 'update-get': underglow.updates.get(); break;
+      case 'update-later': underglow.updates.later(); break;
+      case 'update-news': underglow.panels.open({ url: underglow.updates.page }); break;
       case 'shelf-add': this.addFiles(Array.isArray(value) ? value : []); break;
       case 'shelf-choose': this.chooseFiles(); break;
       case 'shelf-open': if (kept.shelf.includes(value)) underglow.panels.open({ path: value }); break;
@@ -315,6 +318,8 @@ class Notch {
       ...(pr ? [{ label: `Open Pull Request${pr.number ? ` ${pr.number}` : ''}`, click: go({ url: pr.url }) }] : []),
     ];
   }
+
+  sayUpdate() { this.send('notch-update', this.underglow.updates.prompt); }
 
   /** At most every 40 ms, and always the last: words come faster. */
   sayChat() { this.chatTimer ||= setTimeout(() => { this.chatTimer = null; this.send('notch-chat', this.chat.state()); }, 40); }

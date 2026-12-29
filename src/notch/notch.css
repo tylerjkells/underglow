@@ -51,6 +51,12 @@ svg { display: block; width: 100%; height: 100%; }
 #tabs .space { flex: 1; } #tabs .name { color: var(--soft); font-size: 12px; margin-left: 8px; }
 section { position: absolute; left: 0; right: 0; top: 38px; bottom: 0; padding: 10px 20px 18px; display: none; }
 section.on { display: flex; }
+/* A newer version, over whichever tab is open. */
+#update { position: absolute; left: 20px; right: 20px; top: 44px; height: 38px; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 14px; border-radius: 12px; background: var(--faint); font-size: 13px; overflow: hidden; }
+#update .space { flex: 1; } #update button { padding: 5px 11px; border-radius: 8px; color: var(--soft); font-size: 12.5px; transition: background-color 0.15s, color 0.15s, transform 0.1s ease-out; } #update button:hover { color: var(--ink); background: var(--faint); } #update button:active { transform: scale(0.96); }
+#update #update-get { background: #fff; color: #000; font-weight: 600; } #update #update-get:hover { background: rgba(255, 255, 255, 0.86); }
+#update > i { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform 0.25s linear; }
+.updating section { top: 86px; }
 [data-tab="home"] { gap: 18px; align-items: stretch; }
 #cover { width: 124px; height: 124px; border-radius: 14px; object-fit: cover; flex: none; background: var(--faint); }
 #song { flex: 1; min-width: 0; display: flex; flex-direction: column; }

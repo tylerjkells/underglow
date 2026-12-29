@@ -35,6 +35,11 @@ it "Underglow", and make the edits listed under each one.
 - `src/models/u2netp.onnx`: U²-Net (small), by Xuebin Qin et al. Apache License 2.0. It cuts out stickers.
 - `src/vendor/ort/`: ONNX Runtime Web, by Microsoft. MIT License. It runs the model in the page.
 
+## Third-party parts Underglow adds
+
+- [electron-updater](https://github.com/electron-userland/electron-builder) and the packages it needs: MIT License (one or two ISC, BlueOak or
+  Python-2.0). It downloads and installs new versions.
+
 ## Underglow's own
 
 Everything in `src/main/` is new, and so are `src/helpers/run.ps1`, `src/helpers/spotify-library.ps1` (reads and plays
@@ -77,7 +82,8 @@ The notch, top bar, dock, launchpad and tray menu (`src/notch/`, `src/bar/`, `sr
 Underglow's own too. NotchNook and MyDockFinder gave the idea of a notch and a dock on Windows; none of their code or artwork was used.
 
 - **Claude**: sessions are read from the files Claude Code keeps on the PC. The notch's chat runs the user's own, unmodified Claude
-  Code on their own plan, so what is typed there goes to Anthropic. It needs that sign-in; Underglow never sees it.
+  Code with whichever sign-in they gave it, so what is typed there goes to Anthropic. Underglow never sees that sign-in, and doesn't
+  come with Claude Code. Anthropic neither makes nor endorses Underglow.
 
 ## Left out on purpose
 
@@ -88,7 +94,7 @@ Underglow's own too. NotchNook and MyDockFinder gave the idea of a notch and a d
 | Spotify control through its debugging port | iBaila restarts Spotify with `--remote-debugging-port=47825`. That port has no password, so any program on the PC could take over the Spotify app. Underglow presses Spotify's buttons through UI Automation instead |
 | Reading music.apple.com's pages | Scraping. The public APIs above are used instead |
 | The browser extension | Its local WebSocket would need a pairing secret, and iBaila's extension ID and key belong to iBaila |
-| The welcome window, updates, "Check for Updates" | Not needed for a personal copy |
+| The welcome window and iBaila's own updates | Underglow has its own updates, from its own releases |
 
 ## Personal use only
 

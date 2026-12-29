@@ -1,7 +1,7 @@
 {
   "name": "underglow",
   "productName": "Underglow",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "A Windows desktop that moves with your music: edge light, glass player, lyrics, live wallpaper and widgets",
   "main": "src/main/main.js",
   "private": true,
@@ -36,6 +36,23 @@
       "artifactName": "Underglow-Setup-${version}.${ext}",
       "shortcutName": "Underglow",
       "deleteAppDataOnUninstall": false
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "tylerjkells",
+      "repo": "underglow"
     }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "overrides": {
+    "electron-updater": {
+      "semver": "^7.8.6"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tylerjkells/underglow.git"
   }
 }

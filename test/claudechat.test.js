@@ -25,7 +25,6 @@ const begins = (type, name) => ({ type: 'stream_event', event: { type: 'content_
 const after = (args, name) => args[args.indexOf(name) + 1];
 
 test('an answer arrives as it is written, and the talk goes on in the same process', async () => {
-  process.env.ANTHROPIC_API_KEY = 'x';
   const { runs, chat } = chatOf();
   let answered = '';
   chat.on('answered', (t) => { answered = t; });
@@ -42,9 +41,8 @@ test('an answer arrives as it is written, and the talk goes on in the same proce
   assert.strictEqual(runs.length, 1);
   await run.say();
   assert.deepStrictEqual(run.told, ['how far is the moon', 'in miles?']);
-  // Only the web, none of the user's settings, and never an account billed by use.
-  assert.deepStrictEqual([after(run.args, '--tools'), after(run.args, '--model'), run.args.includes('--safe-mode'), 'ANTHROPIC_API_KEY' in run.options.env], ['WebSearch,WebFetch', 'haiku', true, false]);
-  delete process.env.ANTHROPIC_API_KEY;
+  // Only the web, none of the user's settings, and Claude Code's own sign-in left as it is.
+  assert.deepStrictEqual([after(run.args, '--tools'), after(run.args, '--model'), run.args.includes('--safe-mode'), 'env' in run.options], ['WebSearch,WebFetch', 'haiku', true, false]);
   chat.end();
 });
 

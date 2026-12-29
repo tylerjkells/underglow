@@ -12,7 +12,7 @@ const $ = (selector) => document.querySelector(selector);
 const act = (action, value) => api.send('notch-do', action, value);
 const CLOSED = 28;
 const PEEK_MS = 3500;
-const NEWS_MS = { answered: 7000, done: 7000, asks: 12000 };
+const NEWS_MS = { ready: 12000, updated: 7000, answered: 7000, done: 7000, asks: 12000 };
 const line = (body) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 const SEND = line('<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>');
 const SPARK = line('<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/>');
@@ -34,6 +34,8 @@ let peek = null;           // { until, timer }
 let seeking = null;
 let louding = 0;           // the volume held till then: what the mixer says of it is older
 let songId;
+let update = null;         // a newer version, as main/updates.js tells it
+const UPDATE_ROOM = 48;
 
 // ---- the shape ----
 
@@ -79,6 +81,7 @@ function measure() {
       const { firstElementChild: first, lastElementChild: last } = $('#talk');
       h = Math.min(Math.max(150 + (first ? last.offsetTop + last.offsetHeight - first.offsetTop : 0), 230), 486);   // it grows with the talk
     }
+    if (update) h = Math.min(h + UPDATE_ROOM, 486);
   } else {
     const parts = [$('#left'), $('#right')].map((el) => el.getBoundingClientRect().width / (model?.style.scale || 1));
     const side = Math.max(...parts);
@@ -472,7 +475,21 @@ api.listen('notch-open', (on) => {
 api.listen('notch-typing', () => document.activeElement?.blur());
 api.listen('notch-lyrics', (on) => { hasLyrics = on; document.body.classList.toggle('lyrics', on); lyrics.show(on); measure(); });
 api.listen('notch-tab', show);
-api.listen('notch-news', ({ state, title }) => { if (!isOpen) look(title, { asks: 'needs your answer', answered: '' }[state] ?? 'has finished', NEWS_MS[state], 'claude'); });
+api.listen('notch-news', ({ kind, state, title }) => { if (!isOpen) look(title, { asks: 'needs your answer', answered: '', ready: 'is ready to install', updated: 'is installed' }[state] ?? 'has finished', NEWS_MS[state], kind); });
+api.listen('notch-update', drawUpdate);
+function drawUpdate(next) {
+  update = next;
+  $('#update').hidden = !update;
+  document.body.classList.toggle('updating', Boolean(update));
+  if (update) {
+    const { kind, version, percent } = update;
+    $('#update-text').textContent = { ready: `Underglow ${version} is ready`, getting: `Getting Underglow ${version}`, failed: 'The download didn’t finish', installing: 'Installing. Back in a moment' }[kind];
+    for (const id of ['news', 'later', 'get']) $(`#update-${id}`).hidden = !['ready', 'failed'].includes(kind) || (kind === 'failed' && id === 'news');
+    $('#update-get').textContent = kind === 'failed' ? 'Try Again' : 'Update';
+    $('#update > i').style.transform = `scaleX(${{ getting: percent / 100, installing: 1 }[kind] || 0})`;
+  }
+  measure();
+}
 api.listen('notch-chat', drawChat);
 api.listen('brightness', (value) => document.documentElement.style.setProperty('--lit', String(Math.max(value, 0))));
 document.fonts.ready.then(() => { if (model) measure(); });
@@ -485,5 +502,6 @@ api.invoke('notch-hello').then((hello) => {
   lyrics.show(hasLyrics);
   draw(hello.model);
   if (hello.chat) drawChat(hello.chat);
+  drawUpdate(hello.update);
   paint();
 });

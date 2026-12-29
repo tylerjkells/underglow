@@ -131,6 +131,8 @@ class SettingsWindow {
     if (win && !win.isDestroyed()) win.close();
   }
 
+  sayUpdate() { if (this.win && !this.win.isDestroyed()) this.win.webContents.send('update-state', this.underglow.updates.state); }
+
   answers() {
     const { underglow } = this;
     const fromSettings = (event) => this.win && event.sender === this.win.webContents;
@@ -146,6 +148,7 @@ class SettingsWindow {
       })),
       openAtLogin: startsWithWindows(),
       licensed: false,
+      update: underglow.updates.state,
       extension: [],
     }));
     ipcMain.on('settings-close', (event) => { if (fromSettings(event)) this.close(true); });
@@ -179,7 +182,9 @@ class SettingsWindow {
     });
     ipcMain.on('quit', (event) => { if (fromSettings(event)) app.quit(); });
     // Not in Underglow: the license, updates and the browser extension.
-    for (const channel of ['license-move', 'check-updates']) ipcMain.on(channel, () => {});
+    ipcMain.on('license-move', () => {});
+    ipcMain.on('check-updates', (event) => { if (fromSettings(event)) underglow.updates.check(true); });
+    ipcMain.on('update-get', (event) => { if (fromSettings(event)) underglow.updates.get(); });
     ipcMain.handle('install-extension', () => ({ folder: '', page: '' }));
 
     // Every page's words in the chosen language, asked as it loads (preload.js).

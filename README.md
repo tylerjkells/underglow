@@ -49,7 +49,9 @@ right-clicking the tray icon → **Widgets**.
 This needs [Claude Code](https://code.claude.com/docs/en/setup) on the same PC, and a Claude plan that includes it. Open the notch, pick the
 star and ask something. The first time, click **Sign In**, finish in your browser, then click **Try Again**.
 
-What you ask goes to Claude and counts toward your plan's limits. Your list of sessions is only read from this PC and isn't sent anywhere.
+Everyone uses their own Claude Code and their own sign-in: nothing is shared through Underglow. What you ask goes to Claude and counts toward
+your own plan's limits. Your list of sessions is only read from this PC and isn't sent anywhere. Claude Code is made by Anthropic, which has no
+part in Underglow.
 
 ## Handy shortcuts
 
@@ -72,7 +74,9 @@ What you ask goes to Claude and counts toward your plan's limits. Your list of s
 
 ## Update or uninstall
 
-- **Update**: install the newer release over the old one. Your settings stay.
+- **Update**: Underglow looks for a new version once a day and tells you in the notch. Click **Update**: it downloads, installs and opens
+  again by itself, with your settings kept. To look right away, go to Settings → General → **Check for Updates**. While this repo is
+  private the app can't see new versions, so install the newer release over the old one instead.
 - **Uninstall**: quit Underglow (right-click its tray icon), then remove it in Windows Settings → Apps → Installed apps. Your settings stay in
   `%APPDATA%\Underglow`; delete that folder too if you don't want them.
 

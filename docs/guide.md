@@ -102,6 +102,7 @@ Other files in `%APPDATA%\Underglow`:
 | `notch.json` | The notch's notes, to-dos and shelf (where the files are, not the files) |
 | `taskbar.json` | How Windows' taskbar was, while the dock has it put away |
 | `icons\` | Icons of the files in your favorites |
+| `updates.json` | Which version ran last, and an update you put off |
 | `Notch Chat\` | The empty folder the notch's chat runs in |
 | `Stickers\` | Your stickers |
 | `Clips\` | Music-video previews for the wallpaper, at most 500 MB; the oldest go first |

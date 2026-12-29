@@ -1,5 +1,5 @@
 // A chat with Claude in the notch. Claude Code, as the user installed it and signed in to it, does the talking: it is run
-// without a window (claude -p) on the user's own plan, with none of their projects, files, connectors or settings, and may
+// without a window (claude -p), unmodified and with whichever sign-in the user gave it, with none of their projects, files, connectors or settings, and may
 // only look things up on the web. Its words arrive as they are written. It ends when left alone, and picks the same
 // conversation up again with the next question.
 const crypto = require('crypto');
@@ -63,14 +63,12 @@ class ClaudeChat extends EventEmitter {
     const program = this.find();
     if (!program) { this.fail('missing'); return false; }
     const model = this.asked = this.modelNow();
-    const env = { ...process.env };
-    for (const name of ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN']) delete env[name];   // the user's plan, never an account billed by use
     fs.mkdirSync(this.folder, { recursive: true });
     const child = this.child = this.startProcess(program, [
       '-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--include-partial-messages',
       '--safe-mode', '--strict-mcp-config', '--tools', TOOLS, '--allowed-tools', TOOLS, '--model', model,
       '--system-prompt', `${PROMPT} Today is ${new Date().toDateString()}.`, this.isKnown ? '--resume' : '--session-id', this.id,
-    ], { cwd: this.folder, env, windowsHide: true });
+    ], { cwd: this.folder, windowsHide: true });
     readline.createInterface({ input: child.stdout }).on('line', (line) => { if (this.child === child) { let m; try { m = JSON.parse(line); } catch { return; } this.heard(m); } });
     let said = '';
     child.stderr.on('data', (data) => { said = `${said}${data}`.slice(-2000); });

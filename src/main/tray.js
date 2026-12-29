@@ -76,7 +76,7 @@ class UnderglowTray {
   }
 
   menu() {
-    const { settings, nowPlaying, looks } = this.underglow;
+    const { settings, nowPlaying, looks, updates } = this.underglow;
     const s = settings.get();
     const song = nowPlaying.state;
     const set = (patch) => settings.set(patch);
@@ -141,6 +141,7 @@ class UnderglowTray {
       steps('Beat reaction', 'reaction', [[0.3, 'Gentle'], [0.6, 'Normal'], [0.9, 'Punchy']]),
       { type: 'separator' },
       ...(this.underglow.openSettings ? [{ label: 'Settings…', click: () => this.underglow.openSettings() }] : []),
+      ...(updates?.isOffered ? [{ label: { ready: `Update to ${updates.state.version}`, failed: `Try updating to ${updates.state.version} again` }[updates.state.kind] || 'Updating…', enabled: ['ready', 'failed'].includes(updates.state.kind), click: () => updates.get() }] : []),
       { label: 'Edit settings file…', click: () => shell.openPath(settings.file) },
       { label: 'Quit Underglow', click: () => app.quit() },
     ]);

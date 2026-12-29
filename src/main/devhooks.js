@@ -47,6 +47,12 @@ const ACTIONS = {
   // The notch's chat with a stand-in for Claude (<dir>/claude-fake.js), which costs nothing.
   'chat-fake': ({ notch }) => { const { spawn } = require('child_process'); notch.chat.find = () => 'claude'; notch.chat.startProcess = (_program, _args, options) => spawn(process.execPath, [path.join(process.env.UNDERGLOW_DEV, 'claude-fake.js')], { ...options, env: { ...options.env, ELECTRON_RUN_AS_NODE: '1' } }); },
   'chat-real': ({ notch }) => { const { ClaudeChat, findClaude } = require('./claudechat'); notch.chat.find = findClaude; notch.chat.startProcess = new ClaudeChat({ folder: '', model: () => '' }).startProcess; notch.chat.fresh(); },
+  // The real look and the real update, as the buttons do them.
+  'update-check': ({ updates }) => updates.check(true),
+  'update-go': ({ updates }) => updates.get(),
+  'settings-aside': (underglow) => { underglow.settingsWin.open('general'); underglow.settingsWin.win.setPosition(-9000, 200); },
+  // A newer version pretended, in each of its states; nothing is fetched.
+  ...Object.fromEntries(['ready', 'getting', 'failed', 'none'].map((kind) => [`update-${kind}`, ({ updates }) => { updates.updater = { downloadUpdate: async () => {}, checkForUpdates: async () => {}, install: () => false }; updates.set({ kind, version: '9.9.9', percent: 42 }); }])),
   // For the README's pictures: a made-up song (<dir>/song.json) and sessions (<dir>/sessions.json), nothing of the user's.
   pictures: ({ nowPlaying, notch, desk, ownWidgets }) => {
     const told = (name) => JSON.parse(fs.readFileSync(path.join(process.env.UNDERGLOW_DEV, name), 'utf8'));

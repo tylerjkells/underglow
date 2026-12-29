@@ -41,6 +41,23 @@ Quit the installed Underglow first, or you'll see everything twice. `npm run dis
   send back a random secret Underglow gave it, and nothing else may connect. If it ends, Underglow starts it again, and
   after 5 quick failures in a row Underglow leaves it off until Underglow is restarted.
 
+## Publishing a version
+
+People get an update from a **published release**, not from a push.
+
+1. Raise `version` in `package.json`, and run `npm install` so `package-lock.json` follows.
+2. `npm test`, then `npm run dist`.
+3. Commit, push, and make a release tagged `v<version>` with **all three** files from `dist\`: `Underglow-Setup-<version>.exe`, its
+   `.blockmap`, and `latest.yml`. Without `latest.yml` the app can't see the release.
+
+```powershell
+gh release create v0.9.0 dist/Underglow-Setup-0.9.0.exe dist/Underglow-Setup-0.9.0.exe.blockmap dist/latest.yml --title "Underglow 0.9.0" --notes-file notes.md
+```
+
+`src/main/updates.js` decides when to look and what to offer; [electron-updater](https://www.electron.build/auto-update) downloads the installer
+and checks it against the checksum in `latest.yml`. The installer isn't signed, so that release page is all the app trusts: keep two-factor
+sign-in on for the GitHub account. The app holds no GitHub key, so it sees releases only while the repo is public.
+
 ## Tests
 
 `npm test` runs the checks in `test/`.

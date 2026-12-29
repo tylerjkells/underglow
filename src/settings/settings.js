@@ -136,7 +136,7 @@ function groups() {
       <span class="label">Shows for a moment</span>
       ${toggleRow('A new song', 'notch.tellSongs')}${toggleRow('Claude finished or needs you', 'notch.tellClaude')}
       ${segments('Claude in the notch', 'notch.chatModel', [['haiku', 'Quickest'], ['sonnet', 'Balanced'], ['opus', 'Smartest']])}
-      <p class="note">What you ask in the notch goes to Claude through Claude Code, on your own plan and its limits. Your sessions’ state is only read from the files Claude Code keeps on this PC.</p>`)],
+      <p class="note">What you ask in the notch goes to Claude through your own Claude Code, with its sign-in and limits. Claude Code is made by Anthropic; Underglow isn’t. Your sessions’ state is only read from the files Claude Code keeps on this PC.</p>`)],
     ['bar', 'Top bar', block('Top bar', 'bar.isOn', `
       <p class="note">Your PC’s menu, the app in front, and the clock, sound and network. While MyDockFinder runs it waits; quit MyDockFinder and it takes its place.</p>
       ${segments('Look', 'bar.look', [['clear', 'See-through'], ['black', 'Black']])}
@@ -227,12 +227,13 @@ function groups() {
       <div class="line"><span class="grow">${t('Start with Windows')}</span><label class="switch"><input type="checkbox" id="login"><i></i></label></div>
       ${toggleRow('Keyboard shortcuts', 'general.shortcuts')}
       <p class="note">Ctrl+Alt+P switches playlist. Ctrl+Alt+L moves the lyrics over apps.</p>
-      <hr style="margin:2px 0">
       ${hello?.licensed ? `<hr style="margin:2px 0">
       <div class="line"><span class="grow">${t('License')}<span class="note" style="display:block">${t('Active on this PC')}</span></span>
         <button class="button" data-action="license-move">${t('Deactivate…')}</button></div>` : ''}
       <hr style="margin:2px 0">
-      <div class="foot"><span class="version" id="version"></span><span></span></div>
+      <div class="line"><span class="grow"><span id="version"></span><span class="note" id="update-note" style="display:block" aria-live="polite"></span></span>
+        <button class="button" data-action="check-updates" id="update-button">Check for Updates</button></div>
+      ${toggleRow('Look for updates once a day', 'general.updates')}
       <div class="foot"><span></span><button class="button" data-action="quit">${'Quit Underglow'}</button></div>`],
   ];
 }
@@ -625,6 +626,7 @@ document.addEventListener('click', async (event) => {
   if (action === 'close') api.send('settings-close');
   if (action === 'license-move') api.send('license-move');
   if (action === 'check-updates') api.send('check-updates');
+  if (action === 'update-get') api.send('update-get');
   if (action === 'install-extension') {
     const { page } = await api.invoke('install-extension');
     const steps = $('#extension-steps');
@@ -731,4 +733,20 @@ api.invoke('settings-hello').then((first) => {
   showExtension(first.extension || []);
   $('#version').textContent = t('Version {version}', { version: first.version });
   showStorage(first.clipBytes);
+  showUpdate(first.update);
 });
+api.listen('update-state', showUpdate);
+
+/** The version's row under General: what is known of a newer one, and the button that goes with it. */
+function showUpdate({ kind, version, percent }) {
+  const note = {
+    checking: 'Looking…', newest: 'You have the newest version.', unreachable: 'Couldn’t reach the updates page. Try again later.',
+    ready: `Underglow ${version} is ready.`, getting: `Getting ${version}: ${percent}%`, failed: 'The download didn’t finish. Nothing was changed.', installing: 'Installing. Underglow opens again by itself.',
+  }[kind] || '';
+  const button = $('#update-button');
+  if (!button) return;
+  $('#update-note').textContent = note;
+  button.textContent = { ready: 'Update', failed: 'Try Again' }[kind] || 'Check for Updates';
+  button.dataset.action = ['ready', 'failed'].includes(kind) ? 'update-get' : 'check-updates';
+  button.disabled = ['checking', 'getting', 'installing'].includes(kind);
+}

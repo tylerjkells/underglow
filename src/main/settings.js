@@ -17,7 +17,7 @@ const APP_DEFAULTS = {
     hidesLyricsCard: false, place: null, lyricsFont: 'Georgia', lyricsLook: 'fisheye', lyricsFonts: {}, player: 'albums',
   },
   playlist: { isOn: true, side: 'left', tilt: 1, size: 0.4, rows: 8, locked: false, place: null, list: null },
-  general: { startLater: false, language: 'en', shortcuts: true },
+  general: { startLater: false, language: 'en', shortcuts: true, updates: true },
   energy: { saveOnBattery: true, stillInLowPower: true, restWhenAway: true, hideInFullScreen: false, optimize: false },
   // Care for OLED screens (main/screencare.js): `away` in minutes, 0 for never.
   screenCare: { isOn: true, dim: true, away: 10 },

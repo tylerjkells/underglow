@@ -8,7 +8,7 @@ if (process.argv.includes('--underglow-wallpaper')) { require('./wallhost'); ret
 if (process.argv.includes('--underglow-panels')) { require('./panelhost'); return; }
 
 const {
-  app, BrowserWindow, desktopCapturer, ipcMain, powerMonitor, protocol, screen, session,
+  app, BrowserWindow, desktopCapturer, ipcMain, Notification, powerMonitor, protocol, screen, session,
 } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -58,6 +58,7 @@ const clips = require('./clips');
 const files = require('./files');
 const { Helper } = require('./helper');
 const { registerStubs } = require('./stubs');
+const { Updates } = require('./updates');
 const { startDevHooks } = require('./devhooks');
 const catalog = require('./catalog');
 
@@ -129,7 +130,29 @@ if (!app.requestSingleInstanceLock()) {
 app.on('window-all-closed', () => {});
 app.on('before-quit', (event) => {
   if (underglow.effects?.holdQuit(event)) return;   // the music app turned back up first: the quit comes again then
-  underglow.player?.stop(); underglow.volume?.stop(); underglow.livewall?.destroy(); for (const widget of underglow.widgets) widget.close(); underglow.cornerLyrics?.close(); underglow.notch?.close(); underglow.trayMenu?.stop(); underglow.shell?.stop(); underglow.panels?.stop(); underglow.desk?.close(); underglow.nowPlaying?.stop(); underglow.lights?.destroy(); });
+  underglow.updates?.stop(); underglow.player?.stop(); underglow.volume?.stop(); underglow.livewall?.destroy(); for (const widget of underglow.widgets) widget.close(); underglow.cornerLyrics?.close(); underglow.notch?.close(); underglow.trayMenu?.stop(); underglow.shell?.stop(); underglow.panels?.stop(); underglow.desk?.close(); underglow.nowPlaying?.stop(); underglow.lights?.destroy(); });
+
+/** Newer versions (updates.js), offered in the notch, or by Windows' own notice while the notch is off. */
+function openUpdates() {
+  const { settings, notch, tray, settingsWin } = underglow;
+  const updates = underglow.updates = new Updates({
+    updater: require('electron-updater').autoUpdater,
+    version: app.getVersion(),
+    file: path.join(app.getPath('userData'), 'updates.json'),
+    isOn: () => settings.get().general.updates && app.isPackaged,
+    quit: (then) => { app.once('quit', then); app.quit(); },
+  });
+  const notice = (title, body) => {
+    if (settings.get().notch.isOn || !Notification.isSupported()) return;
+    const n = new Notification({ title, body, silent: true });
+    n.on('click', () => underglow.openSettings('general'));
+    n.show();
+  };
+  updates.on('change', () => { notch.sayUpdate(); settingsWin.sayUpdate(); if (updates.state.kind !== 'getting') tray.refresh(); });
+  updates.on('offer', (version) => { notch.send('notch-news', { kind: 'update', state: 'ready', title: `Underglow ${version}` }); notice(`Underglow ${version} is ready`, 'Click to see it in Settings.'); });
+  updates.on('updated', (version) => setTimeout(() => { notch.send('notch-news', { kind: 'update', state: 'updated', title: `Underglow ${version}` }); notice(`Underglow is now ${version}`, 'Your settings are as you left them.'); }, 8000));
+  updates.start();
+}
 
 async function start() {
   app.setAppUserModelId('com.underglow.light');
@@ -211,6 +234,7 @@ async function start() {
   underglow.toggleSettings = () => settingsWin.toggle();
   app.on('second-instance', () => settingsWin.open());
   const livewall = underglow.livewall = new LiveWall(underglow);
+  openUpdates();
   registerStubs(new Set(['wall-status', 'effects-model', 'stickers-get', 'stickers-drop']));
   startDevHooks(underglow);
 
