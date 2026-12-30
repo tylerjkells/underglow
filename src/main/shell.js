@@ -85,6 +85,7 @@ class Shell extends EventEmitter {
 
   heard(line) {
     if ('under' in line) { this.emit('under', line.under); return; }
+    if ('tint' in line) { this.emit('tint', line.tint); return; }
     if (line.status) { this.status = line.status; this.emit('status'); return; }
     if (!line.windows) return;
     this.windows = line.windows;

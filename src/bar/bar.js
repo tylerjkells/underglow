@@ -36,6 +36,10 @@ function draw(next) {
   model = next;
   const { style } = model;
   document.documentElement.classList.toggle('black', style.look === 'black');
+  const { tint } = model;
+  document.documentElement.classList.toggle('matched', Boolean(tint));
+  document.documentElement.classList.toggle('light', Boolean(tint?.isLight));
+  if (tint) document.documentElement.style.setProperty('--tint', tint.color);
   document.querySelector('#app').textContent = model.app;
   const items = [];
   if (model.weather) {

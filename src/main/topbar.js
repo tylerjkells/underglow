@@ -9,6 +9,12 @@ const TRIES = 5;
 const WIN = 91;
 const KEYS = { search: [WIN, 83], control: [WIN, 65], notices: [WIN, 78] };   // Win+S, Win+A, Win+N
 
+/** Whether dark words read better on `color` ('#rrggbb'): by the contrast each would have (WCAG). */
+function isLight(color) {
+  const [r, g, b] = [1, 3, 5].map((at) => { const c = parseInt(color.slice(at, at + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179;
+}
+
 class TopBar {
   constructor(underglow) {
     this.underglow = underglow;
@@ -17,7 +23,9 @@ class TopBar {
     this.top = null;      // where the room kept for it starts, in the display's own pixels
     this.master = null;
     const { shell: sh } = underglow;
+    this.tint = null;     // the color of the app that fills the screen under it
     sh.on('change', () => this.publish());
+    sh.on('tint', (color) => { this.tint = color; this.publish(); });
     sh.on('status', () => { this.sync(); this.publish(); });
     sh.on('begun', () => { this.top = null; this.place(); });
     screen.on('display-metrics-changed', (_event, _display, changed) => { if (!changed.every((c) => c === 'workArea')) { this.top = null; this.place(); } });
@@ -45,6 +53,7 @@ class TopBar {
       this.masterTimer = setInterval(() => this.hearMaster(), 5000);
     } else if (!on && this.win) this.close();
     this.underglow.trayMenu.sync(Boolean(this.win) && this.settings().tray && (!sh.isTrial || Boolean(process.env.UNDERGLOW_TRAY)));
+    this.followTint();
     weather.follow(this.onWeather, Boolean(this.win) && this.settings().weather);
     this.update();
     this.publish();
@@ -73,6 +82,20 @@ class TopBar {
     this.win.setBounds(bounds);
     // Windows makes no window this low (39 px is its least): what is under the bar is cut off, or it would take the clicks there.
     this.win.setShape([{ x: 0, y: 0, width: bounds.width, height: HEIGHT }]);
+    this.followTint(true);
+  }
+
+  /** The helper asked for the color of the app under the bar, while the bar is to match it. */
+  followTint(isAnew = false) {
+    const { helper } = this.underglow.shell;
+    const { look, match } = this.settings();
+    const on = Boolean(this.win) && match && look !== 'black';
+    if (!isAnew && on === this.tinting) return;
+    this.tinting = on;
+    if (!on) this.tint = null;
+    if (!helper.child) return;
+    const r = screen.dipToScreenRect(null, { ...this.bounds(), height: HEIGHT });
+    helper.ask({ do: 'tint', on, x: r.x, y: r.y + r.height + 4, w: r.width, h: 40 });   // a strip just under it
   }
 
   update() {
@@ -89,6 +112,7 @@ class TopBar {
     const win = this.win;
     this.win = null;
     this.top = null;
+    this.followTint();
     clearInterval(this.masterTimer);
     if (win && !win.isDestroyed()) win.destroy();
     if (win && !this.underglow.shell.isTrial && this.underglow.shell.helper.child) this.underglow.shell.helper.ask({ do: 'reserve', edge: 'top', height: 0 });
@@ -106,6 +130,7 @@ class TopBar {
     return {
       style: this.settings(), app: this.frontApp()?.name || 'Desktop', isDesktop: !this.frontApp(),
       network: status.network, battery: status.battery ?? null, charging: Boolean(status.charging),
+      tint: this.tint && { color: this.tint, isLight: isLight(this.tint) },
       master: this.master, weather: this.settings().weather && this.weather?.now ? { now: this.weather.now } : null,
     };
   }
@@ -200,4 +225,4 @@ class TopBar {
   }
 }
 
-module.exports = { TopBar };
+module.exports = { TopBar, isLight };

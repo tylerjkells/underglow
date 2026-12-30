@@ -35,7 +35,7 @@ const APP_DEFAULTS = {
   // MyDockFinder runs. `behavior` 'stay' floats over the windows, 'smart' goes while one is under it, 'hide' whenever not used; `pins` and the launchpad's
   // `favorites` [{ name, id | path }], pins
   // null for those on Windows' taskbar.
-  bar: { isOn: false, look: 'clear', weather: true, tray: true, bluetooth: true, network: true, sound: true, search: true, seconds: false },
+  bar: { isOn: false, look: 'clear', match: true, weather: true, tray: true, bluetooth: true, network: true, sound: true, search: true, seconds: false },
   dock: { isOn: false, look: 'clear', size: 0.4, magnify: 0.6, behavior: 'stay', previews: true, launchpad: true, trash: true, hideTaskbar: true, pins: null, favorites: [] },
   clock: {
     isOn: true, size: 0.5, stretch: 0.55, weight: 0.3, tint: 0.45, useArtworkColor: true, showDate: true, locked: false,

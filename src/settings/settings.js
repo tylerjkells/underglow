@@ -142,6 +142,7 @@ function groups() {
     ['bar', 'Top bar', block('Top bar', 'bar.isOn', `
       <p class="note">Your PC’s menu, the app in front, and the clock, sound and network.${waiting()}</p>
       ${segments('Look', 'bar.look', [['clear', 'See-through'], ['black', 'Black']])}
+      ${toggleRow('Match the color of an app that fills the screen', 'bar.match')}
       ${toggleRow('Weather', 'bar.weather')}${toggleRow('Tray icons', 'bar.tray')}${toggleRow('Bluetooth', 'bar.bluetooth')}${toggleRow('Network', 'bar.network')}${toggleRow('Sound (scroll on it for volume)', 'bar.sound')}${toggleRow('Search', 'bar.search')}${toggleRow('Seconds in the clock', 'bar.seconds')}`)],
     ['dock', 'Dock', block('Dock', 'dock.isOn', `
       <p class="note">Your apps at the bottom of the screen. Drag to reorder, drag up to remove, drop a file or folder to add it.${waiting()}</p>

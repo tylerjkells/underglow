@@ -6,6 +6,8 @@
 #   apps                            what the Start menu knows: { id, name, target, args }
 #   icon {id | path,size}           a PNG
 #   under {on,x,y,w,h}   told { under: true | false } whether a window lies there (pixels), as it changes
+#   tint {on,x,y,w,h}             told { tint: "#rrggbb" | null }: the color along the top of the app filling the width under
+#                                   that strip (pixels), as it changes; null while the desktop shows there
 #   reserve {edge,height,x,y,w,h}   room at "top" or "bottom" of a display (pixels), height 0 to give it back
 #   taskbar {hide,was}              put away, or back as it was; peek shows it till it is left
 #   keys {keys}                     a Windows shortcut pressed: [91, 83] is Win+S
@@ -63,6 +65,7 @@ public static class UgShell {
     [DllImport("user32", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
     [DllImport("user32")] static extern uint GetWindowThreadProcessId(IntPtr h, out int pid);
     [DllImport("user32")] static extern bool GetWindowRect(IntPtr h, out UgRect r);
+    [DllImport("user32")] static extern bool IsHungAppWindow(IntPtr h);
     [DllImport("user32")] static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
     [DllImport("user32")] static extern IntPtr SetWinEventHook(uint a, uint b, IntPtr m, EventProc f, uint pid, uint thread, uint flags);
     [DllImport("user32")] static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
@@ -120,7 +123,7 @@ public static class UgShell {
         });
         ui.SetApartmentState(ApartmentState.STA); ui.IsBackground = true; ui.Start(); ready.WaitOne();
         // Icons, app lists and pictures take their time: never in the way of a click.
-        var worker = new Thread(() => { foreach (var c in later.GetConsumingEnumerable()) { if (Text(c, "do") == "say-status") Quietly(SayStatus); else Answer(c); } });
+        var worker = new Thread(() => { foreach (var c in later.GetConsumingEnumerable()) { if (Text(c, "do") == "say-status") Quietly(SayStatus); else if (Text(c, "do") == "read-tint") Quietly(ReadTint); else Answer(c); } });
         worker.SetApartmentState(ApartmentState.STA); worker.IsBackground = true; worker.Start();
         try {
             var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false)); string line;
@@ -152,6 +155,7 @@ public static class UgShell {
         switch (Text(c, "do")) {
             case "watch": Follow(Int(c, "parent", 0)); Watch(Is(c, "on")); return Bag("ok", true);
             case "under": Under(c); return Bag("ok", true);
+            case "tint": Tint(c); return Bag("ok", true);
             case "activate": return Bag("ok", Activate(Window(c)));
             case "minimize": return Bag("ok", ShowWindowAsync(Window(c), 6));
             case "restore": return Bag("ok", ShowWindowAsync(Window(c), 9));
@@ -245,6 +249,61 @@ public static class UgShell {
         }, IntPtr.Zero);
         int now = found ? 1 : 0; if (now == underSaid) return; underSaid = now; Say(Bag("under", found));
     }
+
+    // The top bar's color: which app lies along the strip under the bar is looked at often (cheap), its picture only when
+    // that changes and every two seconds, off the thread the clicks come through.
+    static System.Windows.Forms.Timer tinter;
+    static UgRect tintArea; static volatile string tintKey = ""; static IntPtr tintOf; static string tintSaid; static DateTime tintAt, tintSince; static volatile bool reading; static bool wasBlack;
+    static void Tint(Dictionary<string, object> c) {
+        if (tinter == null) { tinter = new System.Windows.Forms.Timer { Interval = 250 }; tinter.Tick += (s, e) => Quietly(LookTint); }
+        tintSaid = "?"; tintKey = ""; if (!Is(c, "on")) { tinter.Stop(); return; }
+        int x = Int(c, "x", 0), y = Int(c, "y", 0); tintArea = new UgRect { L = x, T = y, R = x + Int(c, "w", 0), B = y + Int(c, "h", 0) };
+        tinter.Start(); LookTint();
+    }
+    static void LookTint() {
+        var a = tintArea; int width = a.R - a.L, reach = a.L, widest = 0; IntPtr of = IntPtr.Zero; bool settled = false; var parts = new List<UgRect>();
+        EnumWindows((h, p) => {
+            UgRect r; if (!IsWindowVisible(h) || IsIconic(h) || !IsApp(h) || DwmFrame(h, 9, out r, 16) != 0) return true;
+            if (r.T > a.T || r.B < a.B || r.L >= a.R || r.R <= a.L) return true;
+            parts.Add(r); int w = Math.Min(r.R, a.R) - Math.Max(r.L, a.L);
+            // The front one of those with a fair share of the width: a small window against the bar doesn't color it.
+            if (!settled && w > widest) { widest = w; of = h; settled = w * 10 >= width * 3; }
+            return true;
+        }, IntPtr.Zero);
+        parts.Sort((one, two) => one.L.CompareTo(two.L));
+        foreach (var r in parts) if (r.L <= reach + 16) reach = Math.Max(reach, r.R);   // Windows' snapped halves keep a few pixels apart
+        if (of == IntPtr.Zero || reach < a.R - 16) { tintKey = ""; tintOf = IntPtr.Zero; SayTint(null); return; }
+        string key = of.ToInt64() + "|" + (GetForegroundWindow() == of) + "|" + Title(of);
+        var now = DateTime.UtcNow;
+        // Looked at again soon after a change: it may still be drawing itself.
+        if (key != tintKey) tintSince = now;
+        if (reading || (key == tintKey && (now - tintAt).TotalSeconds < ((now - tintSince).TotalSeconds < 1.2 ? 0.2 : 2))) return;
+        if (tintOf != of) wasBlack = false;
+        tintKey = key; tintOf = of; tintAt = now; reading = true; later.Add(Bag("do", "read-tint"));
+    }
+    static void ReadTint() {
+        try {
+            var h = tintOf; UgRect all, r; const int Rows = 8;
+            if (h == IntPtr.Zero || IsHungAppWindow(h) || !GetWindowRect(h, out all)) return;
+            if (DwmFrame(h, 9, out r, 16) != 0) r = all;
+            int top = r.T - all.T + 3, w = all.R - all.L, from = Math.Max(0, r.L - all.L), to = Math.Min(w, r.R - all.L); if (to - from < 8) return;
+            using (var strip = new Bitmap(w, top + Rows, PixelFormat.Format32bppRgb)) {   // its top alone: a whole wide window costs far more
+                using (var g = Graphics.FromImage(strip)) { var dc = g.GetHdc(); bool drawn = PrintWindow(h, dc, 2); g.ReleaseHdc(dc); if (!drawn) return; }
+                // The color most of it is, near ones counted together: buttons, tabs and words don't sway it.
+                var count = new Dictionary<int, int[]>(); int best = -1, most = 0;
+                for (int y = top; y < top + Rows; y += 3) for (int x = from; x < to; x += 4) {
+                    var c = strip.GetPixel(x, y); int near = (c.R >> 3) << 10 | (c.G >> 3) << 5 | c.B >> 3; int[] sum;
+                    if (!count.TryGetValue(near, out sum)) count[near] = sum = new int[4];
+                    sum[0]++; sum[1] += c.R; sum[2] += c.G; sum[3] += c.B; if (sum[0] > most) { most = sum[0]; best = near; }
+                }
+                var m = count[best]; string said = "#" + (m[1] / m[0]).ToString("x2") + (m[2] / m[0]).ToString("x2") + (m[3] / m[0]).ToString("x2");
+                holder.BeginInvoke((Action)(() => { if (tintOf != h || tintKey == "") return;
+                    // A window that hasn't drawn yet reads black: believed the second time.
+                    bool black = said == "#000000"; if (!black || wasBlack) SayTint(said); wasBlack = black; }));
+            }
+        } finally { reading = false; }
+    }
+    static void SayTint(string color) { if (color == tintSaid) return; tintSaid = color; Say(Bag("tint", color)); }
 
     static bool Activate(IntPtr h) {
         if (!IsWindow(h)) return false;

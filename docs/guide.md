@@ -18,7 +18,8 @@ New here? Start with [the front page](../README.md): it covers installing and th
   your **Claude Code** sessions with their step and progress, with a word when one finishes or needs you, and a chat with Claude right there. The session list is only read from the files
   Claude Code keeps on this PC and sent nowhere. What you type in the chat goes to Claude, through your own Claude Code and plan.
 - **Top bar** (off to begin with): the PC's menu, the app in front and its windows; weather, the system tray's icons, Bluetooth, network,
-  sound (scroll on it), search, quick settings and the clock.
+  sound (scroll on it), search, quick settings and the clock. When an app fills the screen, the bar takes
+  its color (Settings → Top bar turns this off).
 - **Dock** (off to begin with): your apps, growing under the pointer, with window previews, a **Launchpad**
   and the Trash. The launchpad opens on your favorites (apps, games, files or folders from any drive), with every
   installed app and a search beside them. Drag to reorder, drag up to remove, drop files on it to add them. It floats over your
